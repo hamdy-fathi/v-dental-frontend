@@ -7,11 +7,17 @@ import { telHref, whatsappHref } from "@/lib/contact";
 import TrackedWhatsAppLink from "@/components/TrackedWhatsAppLink";
 
 type FloatingActionsProps = {
+  /** Main clinic number: WhatsApp, and calls unless callPhone is set. */
   phone: string;
+  /** A different number for the call button (a branch's own phone). */
+  callPhone?: string;
 };
 
-export default function FloatingActions({ phone }: FloatingActionsProps) {
-  const tel = telHref(phone);
+export default function FloatingActions({
+  phone,
+  callPhone,
+}: FloatingActionsProps) {
+  const tel = telHref(callPhone ?? phone);
 
   return (
     <>
@@ -24,7 +30,10 @@ export default function FloatingActions({ phone }: FloatingActionsProps) {
         <ArrowUp className="h-14 w-14" />
       </Button>
 
-      <Button asChild className="fixed bottom-20 left-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#5E6F4C] text-white shadow-lg hover:bg-[#5E6F4C]/80">
+      <Button
+        asChild
+        className="fixed bottom-20 left-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#5E6F4C] text-white shadow-lg hover:bg-[#5E6F4C]/80"
+      >
         <a
           href={tel}
           aria-label="Call V Dental"
@@ -58,4 +67,3 @@ export default function FloatingActions({ phone }: FloatingActionsProps) {
     </>
   );
 }
-

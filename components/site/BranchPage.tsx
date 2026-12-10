@@ -92,7 +92,9 @@ export default async function BranchPage({
     chrome.phone,
     branchBookingMessage(branch.copy.ar.name),
   );
-  const phoneLabel = formatPhone(chrome.phone);
+  // Calls go to the branch's own number when it has one; WhatsApp stays on the main number.
+  const callPhone = branch.phone ?? chrome.phone;
+  const phoneLabel = formatPhone(callPhone);
 
   const crumbs = [
     { name: CRUMB_LABELS[language].home, path: "/" },
@@ -100,7 +102,7 @@ export default async function BranchPage({
   ];
 
   return (
-    <PageShell language={language} chrome={chrome}>
+    <PageShell language={language} chrome={chrome} callPhone={branch.phone}>
       <JsonLd data={breadcrumbSchema(crumbs, language)} />
       <JsonLd
         data={branchSchema(branch, {
@@ -219,11 +221,11 @@ export default async function BranchPage({
             </span>
             <div>
               <dt className="mb-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4B5A45]">
-                {ui.phone}
+                {branch.phone ? ui.phoneOnly : ui.phone}
               </dt>
               <dd className="text-[15px] leading-relaxed">
                 <TrackedCallLink
-                  href={telHref(chrome.phone)}
+                  href={telHref(callPhone)}
                   className="font-semibold text-[#2F3C2B] hover:text-[#5E734D]"
                 >
                   <span dir="ltr">{phoneLabel}</span>
@@ -429,7 +431,7 @@ export default async function BranchPage({
                   {serviceUi.bookWhatsapp}
                 </TrackedWhatsAppLink>
                 <TrackedCallLink
-                  href={telHref(chrome.phone)}
+                  href={telHref(callPhone)}
                   className={OUTLINE_LIGHT}
                 >
                   <PhoneIcon />

@@ -10,17 +10,20 @@ export type SiteChrome = Awaited<ReturnType<typeof loadSiteData>>["chrome"];
 export default function PageShell({
   language,
   chrome,
+  callPhone,
   children,
 }: {
   language: Language;
   chrome: SiteChrome;
+  /** Number for the header and floating call buttons when it differs from the main one (a branch's own phone). WhatsApp stays on the main number. */
+  callPhone?: string;
   children: ReactNode;
 }) {
   return (
     <div className="page-wraper">
       <LanguageClientInit language={language} />
       <HomeHeader
-        phone={chrome.phone}
+        phone={callPhone ?? chrome.phone}
         email={chrome.email}
         instagramUrl={chrome.instagramUrl}
         facebookUrl={chrome.facebookUrl}
@@ -34,7 +37,7 @@ export default function PageShell({
         facebookUrl={chrome.facebookUrl}
         tiktokUrl={chrome.tiktokUrl}
       />
-      <FloatingActions phone={chrome.phone} />
+      <FloatingActions phone={chrome.phone} callPhone={callPhone} />
     </div>
   );
 }

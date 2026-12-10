@@ -34,7 +34,7 @@ function dentist(branch: Branch, { phone, sameAs, lang, images }: { phone: strin
     url: localizedUrl(branch.path, lang),
     image: images?.length ? images : LOGO_URL,
     logo: LOGO_URL,
-    telephone: phone,
+    telephone: branch.phone ?? phone,
     address: {
       "@type": "PostalAddress",
       streetAddress: branch.streetAddress,

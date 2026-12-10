@@ -23,6 +23,12 @@ export type Branch = {
   path: `/${BranchId}`;
   /** Exact name on the Google Business Profile (from the CMS map embed). */
   businessName: string;
+  /**
+   * The branch's own phone number for calls, when it differs from the clinic's main number (the CMS
+   * store phone). WhatsApp booking stays on the main number. Keep it the same as on the branch's
+   * Google Business Profile.
+   */
+  phone?: string;
   streetAddress: string;
   addressLocality: string;
   postalCode: string;
@@ -93,6 +99,7 @@ export const BRANCHES: Branch[] = [
   {
     id: "nasr-city",
     path: "/nasr-city",
+    phone: "+201080979977",
     businessName: "V Dental Clinics Nasr City",
     streetAddress: "Clinic 417, Medical Center 3",
     addressLocality: "Nasr City",
@@ -109,7 +116,7 @@ export const BRANCHES: Branch[] = [
         address: "Clinic 417, Medical Center 3, Nasr City, Cairo",
         seoTitle: "Dentist in Nasr City – V Dental Clinics",
         seoDescription:
-          "V Dental Clinics Nasr City: specialist dentists at Medical Center 3, Clinic 417. Open Sat–Thu 3–11 PM. Book on WhatsApp or call +20 105 080 0531.",
+          "V Dental Clinics Nasr City: specialist dentists at Medical Center 3, Clinic 417. Open Sat–Thu 3–11 PM. Book on WhatsApp or call +20 108 097 9977.",
         h1: "V Dental Clinics Nasr City – Dental Clinic in Nasr City, Cairo",
         subtitle: "Clinic 417, Medical Center 3, Nasr City",
         intro: [
@@ -128,7 +135,7 @@ export const BRANCHES: Branch[] = [
         address: "عيادة 417، Medical Center 3، مدينة نصر، القاهرة",
         seoTitle: "دكتور أسنان في مدينة نصر – V Dental Clinics",
         seoDescription:
-          "فرع V Dental Clinics بمدينة نصر، عيادة 417 بالمركز الطبي 3: أطباء أسنان متخصصون. مفتوح السبت–الخميس 3–11 مساءً. احجز عبر واتساب أو اتصل 01050800531.",
+          "فرع V Dental Clinics بمدينة نصر، عيادة 417 بالمركز الطبي 3: أطباء أسنان متخصصون. مفتوح السبت–الخميس 3–11 مساءً. احجز عبر واتساب أو اتصل 01080979977.",
         h1: "V Dental Clinics مدينة نصر – عيادة أسنان في مدينة نصر",
         subtitle: "عيادة 417، Medical Center 3، مدينة نصر",
         intro: [
@@ -150,6 +157,8 @@ export const BRANCH_UI: Record<
     branches: string;
     address: string;
     phone: string;
+    /** Label when the branch has its own call-only number. */
+    phoneOnly: string;
     directions: string;
     getDirections: string;
     mapTitle: string;
@@ -173,6 +182,7 @@ export const BRANCH_UI: Record<
     branches: "Branches",
     address: "Address",
     phone: "Phone & WhatsApp",
+    phoneOnly: "Phone",
     directions: "How to find us",
     getDirections: "Get directions",
     mapTitle: "Map",
@@ -196,6 +206,7 @@ export const BRANCH_UI: Record<
     branches: "الفروع",
     address: "العنوان",
     phone: "الهاتف وواتساب",
+    phoneOnly: "الهاتف",
     directions: "كيف تصل إلينا",
     getDirections: "الاتجاهات على الخريطة",
     mapTitle: "الخريطة",
