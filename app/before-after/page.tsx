@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/lib/images";
 import { FloatingActions, HomeFooter, HomeHeader } from "@/components/home";
 import type { Metadata } from "next";
 import LanguageClientInit from "@/components/LanguageClientInit";
@@ -130,13 +131,17 @@ export default async function BeforeAfterPage({
                     <div className="relative">
                       <img
                         className="h-56 w-full object-cover sm:h-64"
-                        src={pair.before}
+                        {...optimizedImage(
+                          pair.before,
+                          "(min-width: 1024px) 300px, (min-width: 768px) 23vw, 46vw",
+                        )}
+                        loading="lazy"
+                        decoding="async"
                         alt={
                           pair.description
                             ? `${pair.description} – before treatment`
                             : "Before treatment"
                         }
-                        loading="lazy"
                       />
                       <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#2F3C2B]">
                         Before
@@ -145,13 +150,17 @@ export default async function BeforeAfterPage({
                     <div className="relative">
                       <img
                         className="h-56 w-full object-cover sm:h-64"
-                        src={pair.after}
+                        {...optimizedImage(
+                          pair.after,
+                          "(min-width: 1024px) 300px, (min-width: 768px) 23vw, 46vw",
+                        )}
+                        loading="lazy"
+                        decoding="async"
                         alt={
                           pair.description
                             ? `${pair.description} – after treatment`
                             : "After treatment"
                         }
-                        loading="lazy"
                       />
                       <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#2F3C2B]">
                         After

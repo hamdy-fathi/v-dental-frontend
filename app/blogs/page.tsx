@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/lib/images";
 import type { Metadata } from "next";
 import { FloatingActions, HomeFooter, HomeHeader } from "@/components/home";
 import JsonLd from "@/components/JsonLd";
@@ -39,7 +40,11 @@ type BlogContent = {
 
 type BlogCategory = {
   id?: number;
-  content?: Array<{ name?: string; description?: string; language_id?: number }>;
+  content?: Array<{
+    name?: string;
+    description?: string;
+    language_id?: number;
+  }>;
 };
 
 type BlogItem = {
@@ -57,16 +62,26 @@ type CategoryItem = {
   slug?: string;
   blogCount?: number;
   categoryType?: string;
-  content?: Array<{ name?: string; description?: string; language_id?: number }>;
+  content?: Array<{
+    name?: string;
+    description?: string;
+    language_id?: number;
+  }>;
 };
 
-function selectByLanguage<T extends { language_id?: number }>(content?: T[], languageId = 1) {
+function selectByLanguage<T extends { language_id?: number }>(
+  content?: T[],
+  languageId = 1,
+) {
   if (!content || content.length === 0) return null;
   return content.find((item) => item.language_id === languageId) ?? content[0];
 }
 
 function stripHtml(value = "") {
-  return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function truncate(value = "", max = 160) {
@@ -78,7 +93,11 @@ function formatDate(value?: string) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 function buildBlogImageUrl(path?: string | null) {
@@ -124,9 +143,15 @@ type BlogsPageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
 
-export async function generateMetadata({ searchParams }: BlogsPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: BlogsPageProps): Promise<Metadata> {
   const language = normalizeLanguage((await searchParams)?.lang);
-  return buildPageMetadata({ path: "/blogs", lang: language, ...PAGE_SEO.blogs[language] });
+  return buildPageMetadata({
+    path: "/blogs",
+    lang: language,
+    ...PAGE_SEO.blogs[language],
+  });
 }
 
 export default async function BlogsPage({ searchParams }: BlogsPageProps) {
@@ -143,7 +168,13 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
     categories = [];
   }
 
-  let generalSettings: { store_phone?: string; store_email?: string; facebook_url?: string; instagram_url?: string; content?: { store_description?: string } } | null;
+  let generalSettings: {
+    store_phone?: string;
+    store_email?: string;
+    facebook_url?: string;
+    instagram_url?: string;
+    content?: { store_description?: string };
+  } | null;
   try {
     const unifiedData = await fetchUnifiedData(language);
     generalSettings = unifiedData.generalSettings as typeof generalSettings;
@@ -153,9 +184,14 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
 
   const phone = generalSettings?.store_phone ?? "201050800531";
   const email = generalSettings?.store_email ?? "info@vdentaleg.com";
-  const instagramUrl = generalSettings?.instagram_url ?? "https://www.instagram.com/vdentalclinicseg/";
-  const facebookUrl = generalSettings?.facebook_url ?? "https://www.facebook.com/vdentalclinicseg/";
-  const tiktokUrl = "https://www.tiktok.com/@vdentalclinicseg?_r=1&_t=ZS-93Yyt6S1emT";
+  const instagramUrl =
+    generalSettings?.instagram_url ??
+    "https://www.instagram.com/vdentalclinicseg/";
+  const facebookUrl =
+    generalSettings?.facebook_url ??
+    "https://www.facebook.com/vdentalclinicseg/";
+  const tiktokUrl =
+    "https://www.tiktok.com/@vdentalclinicseg?_r=1&_t=ZS-93Yyt6S1emT";
   const storeDescription =
     generalSettings?.content?.store_description ??
     "Redefining dental care with precision, comfort, and lasting results.";
@@ -197,13 +233,22 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
         <section className="bg-[#5f724f] py-16">
           <div className="container">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white" data-translate="blogs.hero.tag">
+              <p
+                className="text-xs font-semibold uppercase tracking-[0.3em] text-white"
+                data-translate="blogs.hero.tag"
+              >
                 {t(language, "blogs.hero.tag")}
               </p>
-              <h1 className="mt-3 text-3xl font-semibold text-white sm:text-4xl" data-translate="blogs.hero.title">
+              <h1
+                className="mt-3 text-3xl font-semibold text-white sm:text-4xl"
+                data-translate="blogs.hero.title"
+              >
                 {t(language, "blogs.hero.title")}
               </h1>
-              <p className="mt-4 text-base text-white" data-translate="blogs.hero.subtitle">
+              <p
+                className="mt-4 text-base text-white"
+                data-translate="blogs.hero.subtitle"
+              >
                 {t(language, "blogs.hero.subtitle")}
               </p>
             </div>
@@ -216,24 +261,38 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
               <div className="grid gap-8 md:grid-cols-2">
                 {blogs.length === 0 ? (
                   <div className="rounded-2xl border border-[#E5E7E0] bg-white p-6 text-center text-[#6C7A65] md:col-span-2">
-                    <span data-translate="blogs.empty">{t(language, "blogs.empty")}</span>
+                    <span data-translate="blogs.empty">
+                      {t(language, "blogs.empty")}
+                    </span>
                   </div>
                 ) : (
                   blogs.map((blog) => {
                     const content = selectByLanguage(blog.content, languageId);
                     const title = content?.title ?? "Untitled blog";
                     const subtitle = content?.subTitle ?? "";
-                    const descriptionSource = content?.shortDescription ?? content?.description ?? "";
+                    const descriptionSource =
+                      content?.shortDescription ?? content?.description ?? "";
                     const excerpt = truncate(stripHtml(descriptionSource), 170);
-                    const imageUrl = buildBlogImageUrl(blog.thumb) ?? "/images/blog/grid/img1.webp";
+                    const imageUrl =
+                      buildBlogImageUrl(blog.thumb) ??
+                      "/images/blog/grid/img1.webp";
                     const author = blog.createdBy
                       ? `${blog.createdBy.firstName ?? ""} ${blog.createdBy.lastName ?? ""}`.trim()
                       : "V Dental Clinics";
                     const dateLabel = formatDate(blog.createdAt);
                     const blogCategories =
-                      blog.categories?.map((category) => selectByLanguage(category.content, languageId)?.name).filter(Boolean) ?? [];
+                      blog.categories
+                        ?.map(
+                          (category) =>
+                            selectByLanguage(category.content, languageId)
+                              ?.name,
+                        )
+                        .filter(Boolean) ?? [];
 
-                    const href = withLanguage(blog.slug ? blogPath(blog.slug) : "/blogs", language);
+                    const href = withLanguage(
+                      blog.slug ? blogPath(blog.slug) : "/blogs",
+                      language,
+                    );
 
                     return (
                       <TransitionLink
@@ -242,24 +301,41 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                         className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E5E7E0] bg-white shadow-sm transition-transform duration-200 hover:-translate-y-1"
                       >
                         <div className="relative h-96 w-full overflow-hidden bg-[#F3F4EF]">
-                          <img src={imageUrl} alt={title} className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]" loading="lazy" />
+                          <img
+                            {...optimizedImage(
+                              imageUrl,
+                              "(min-width: 1024px) 420px, (min-width: 768px) 45vw, 92vw",
+                            )}
+                            alt={title}
+                            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                            loading="lazy"
+                          />
                         </div>
                         <div className="flex h-full flex-col gap-4 p-6">
                           <div>
                             <h2 className="text-xl font-semibold text-[#2F3C2B] transition-colors group-hover:text-[#5f724f]">
                               {title}
                             </h2>
-                            {subtitle && <p className="mt-2 text-sm text-[#6C7A65]">{subtitle}</p>}
+                            {subtitle && (
+                              <p className="mt-2 text-sm text-[#6C7A65]">
+                                {subtitle}
+                              </p>
+                            )}
                           </div>
                           <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#5f724f]">
                             {blogCategories.length ? (
                               blogCategories.map((category) => (
-                                <span key={`${blog.id}-${category}`} className="rounded-full bg-[#F6F4E5] px-3 py-1">
+                                <span
+                                  key={`${blog.id}-${category}`}
+                                  className="rounded-full bg-[#F6F4E5] px-3 py-1"
+                                >
                                   {category}
                                 </span>
                               ))
                             ) : (
-                              <span className="rounded-full bg-[#F6F4E5] px-3 py-1">Updates</span>
+                              <span className="rounded-full bg-[#F6F4E5] px-3 py-1">
+                                Updates
+                              </span>
                             )}
                           </div>
                           <div className="mt-auto flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#8A9882]">
@@ -274,19 +350,30 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
 
               <aside className="space-y-6 rounded-3xl border border-[#E5E7E0] bg-[#F6F4E5] p-6">
                 <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#5f724f]" data-translate="blogs.categories">
+                  <h3
+                    className="text-sm font-semibold uppercase tracking-[0.2em] text-[#5f724f]"
+                    data-translate="blogs.categories"
+                  >
                     {t(language, "blogs.categories")}
                   </h3>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {categoryChips.length === 0 ? (
-                      <span className="text-sm text-[#6C7A65]" data-translate="blogs.categories.empty">
+                      <span
+                        className="text-sm text-[#6C7A65]"
+                        data-translate="blogs.categories.empty"
+                      >
                         {t(language, "blogs.categories.empty")}
                       </span>
                     ) : (
                       categoryChips.map((category) => (
                         <TransitionLink
                           key={category.id}
-                          href={withLanguage(category.slug ? blogCategoryPath(category.slug) : "/blogs", language)}
+                          href={withLanguage(
+                            category.slug
+                              ? blogCategoryPath(category.slug)
+                              : "/blogs",
+                            language,
+                          )}
                           className="inline-flex items-center gap-2 rounded-full border border-[#E5E7E0] bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-[#6C7A65] transition-colors hover:border-[#5f724f] hover:text-[#5f724f]"
                         >
                           {category.name}
@@ -300,7 +387,10 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                 </div>
 
                 <div className="rounded-2xl bg-white p-4 text-sm text-[#6C7A65]">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f724f]" data-translate="blogs.sidebar.title">
+                  <p
+                    className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f724f]"
+                    data-translate="blogs.sidebar.title"
+                  >
                     {t(language, "blogs.sidebar.title")}
                   </p>
                   <p className="mt-3" data-translate="blogs.sidebar.text">
@@ -310,7 +400,9 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                     href={whatsappUrl}
                     className="mt-4 inline-flex items-center justify-center rounded-full bg-[#5f724f] px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white"
                   >
-                    <span data-translate="blogs.sidebar.cta">{t(language, "blogs.sidebar.cta")}</span>
+                    <span data-translate="blogs.sidebar.cta">
+                      {t(language, "blogs.sidebar.cta")}
+                    </span>
                   </TrackedWhatsAppLink>
                 </div>
               </aside>
@@ -318,9 +410,13 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
           </div>
         </section>
       </main>
-      <HomeFooter storeDescription={storeDescription} instagramUrl={instagramUrl} facebookUrl={facebookUrl} tiktokUrl={tiktokUrl} />
+      <HomeFooter
+        storeDescription={storeDescription}
+        instagramUrl={instagramUrl}
+        facebookUrl={facebookUrl}
+        tiktokUrl={tiktokUrl}
+      />
       <FloatingActions phone={phone} />
     </div>
   );
 }
-

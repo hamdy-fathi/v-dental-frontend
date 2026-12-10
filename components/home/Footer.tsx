@@ -72,7 +72,7 @@ export default function HomeFooter({ storeDescription, instagramUrl, facebookUrl
             <ul className="mt-4 space-y-2 list-none p-0 text-sm text-white/80">
               {SERVICE_CATALOG.map((service) => (
                 <li key={service.slug}>
-                  <TransitionLink href={withLanguage(`/services#${service.slug}`)} className="text-white/90 hover:text-white">
+                  <TransitionLink href={withLanguage(`/services/${service.slug}`)} className="text-white/90 hover:text-white">
                     {service.name[language]}
                   </TransitionLink>
                 </li>

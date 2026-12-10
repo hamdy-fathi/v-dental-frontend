@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/lib/images";
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
@@ -43,6 +44,7 @@ import {
   SERVICE_UI,
   casesByService,
   doctorsForService,
+  serviceHref,
 } from "@/lib/services";
 import { SERVICE_CATALOG } from "@/lib/services/catalog";
 import { SERVICE_DETAILS } from "@/lib/services/details";
@@ -86,6 +88,7 @@ export default async function ServicesPage({
       .find((blog) => blog?.title);
     return {
       slug: item.slug,
+      href: serviceHref(item.slug, language),
       number: String(index + 1).padStart(2, "0"),
       name: item.name[language],
       short: details.short[language],
@@ -169,7 +172,11 @@ export default async function ServicesPage({
             </ul>
           </div>
           <img
-            src="/images/services/v-dental-clinics-team.webp"
+            {...optimizedImage(
+              "/images/services/v-dental-clinics-team.webp",
+              "(min-width: 1024px) 560px, 92vw",
+            )}
+            fetchPriority="high"
             alt={
               language === "ar"
                 ? "فريق أطباء V Dental Clinics"
@@ -214,7 +221,10 @@ export default async function ServicesPage({
                 className={`min-w-0 lg:row-start-1 ${index % 2 === 0 ? "lg:col-start-1" : "lg:col-start-2"} ${service.result ? "lg:self-end" : ""}`}
               >
                 <img
-                  src={service.image}
+                  {...optimizedImage(
+                    service.image,
+                    "(min-width: 1024px) 568px, 92vw",
+                  )}
                   alt={`${service.name} – V Dental Clinics`}
                   width={1200}
                   height={900}
@@ -228,7 +238,11 @@ export default async function ServicesPage({
                 <p className="text-sm font-semibold tracking-[0.2em] text-[#7A5F24]">
                   {service.number}
                 </p>
-                <h2 className={H2}>{service.name}</h2>
+                <h2 className={H2}>
+                  <Link href={service.href} className="hover:text-[#5E734D]">
+                    {service.name}
+                  </Link>
+                </h2>
                 <p className="text-base leading-[1.75] text-[#4B5A45]">
                   {service.description}
                 </p>
@@ -291,6 +305,12 @@ export default async function ServicesPage({
                     <ChatIcon />
                     {service.book}
                   </TrackedWhatsAppLink>
+                  <Link
+                    href={service.href}
+                    className="text-[15px] font-semibold text-[#5E734D] hover:text-[#2F3C2B]"
+                  >
+                    {ui.learnMore} {arrow}
+                  </Link>
                   {service.guideHref && (
                     <Link
                       href={service.guideHref}
@@ -326,7 +346,10 @@ export default async function ServicesPage({
                     ].map((photo) => (
                       <div key={photo.label} className="relative">
                         <img
-                          src={photo.src}
+                          {...optimizedImage(
+                            photo.src,
+                            "(min-width: 1024px) 280px, 46vw",
+                          )}
                           alt={photo.alt}
                           width={1040}
                           height={693}

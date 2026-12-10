@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { blogCategoryPath, blogPath } from "@/lib/blog-slugs";
 import { BRANCHES } from "@/lib/branches";
+import { SERVICE_SLUGS } from "@/lib/services/types";
 import { languageAlternates, localizedUrl } from "@/lib/seo";
 
 export const revalidate = 3600; // Revalidate every hour
@@ -99,6 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localizedEntries("/before-after", { changeFrequency: "weekly", priority: 0.8 }),
     ...localizedEntries("/blogs", { changeFrequency: "daily", priority: 0.9 }),
     ...localizedEntries("/services", { changeFrequency: "monthly", priority: 0.9 }),
+    ...SERVICE_SLUGS.flatMap((slug) => localizedEntries(`/services/${slug}`, { changeFrequency: "monthly", priority: 0.9 })),
     ...BRANCHES.flatMap((branch) => localizedEntries(branch.path, { changeFrequency: "monthly", priority: 0.9 })),
   ];
 

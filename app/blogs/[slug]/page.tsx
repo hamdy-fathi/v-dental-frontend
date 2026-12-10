@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/lib/images";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FloatingActions, HomeFooter, HomeHeader } from "@/components/home";
@@ -5,13 +6,26 @@ import JsonLd from "@/components/JsonLd";
 import LanguageClientInit from "@/components/LanguageClientInit";
 import TransitionLink from "@/components/TransitionLink";
 import TrackedWhatsAppLink from "@/components/TrackedWhatsAppLink";
-import { apiBlogSlugCandidates, blogCategoryPath, blogPath, publicBlogSlug } from "@/lib/blog-slugs";
+import {
+  apiBlogSlugCandidates,
+  blogCategoryPath,
+  blogPath,
+  publicBlogSlug,
+} from "@/lib/blog-slugs";
 import { whatsappHref } from "@/lib/contact";
 import { languageIdFor, normalizeLanguage, withLanguage } from "@/lib/i18n";
-import { CRUMB_LABELS, blogPostingSchema, breadcrumbSchema } from "@/lib/schema";
+import {
+  CRUMB_LABELS,
+  blogPostingSchema,
+  breadcrumbSchema,
+} from "@/lib/schema";
 import { buildPageMetadata, stripHtml, truncateText } from "@/lib/seo";
 import { t } from "@/lib/translations";
-import { fetchUnifiedData, type Language } from "@/lib/unified-data";
+import {
+  apiImageUrl,
+  fetchUnifiedData,
+  type Language,
+} from "@/lib/unified-data";
 
 const BLOG_DETAIL_URL = "https://www.vdentaleg.com/api/v1/blog/by-slug";
 const BLOG_ASSET_BASE_URL = "https://www.vdentaleg.com";
@@ -31,7 +45,11 @@ type BlogContent = {
 type BlogCategory = {
   id?: number;
   slug?: string;
-  content?: Array<{ name?: string; description?: string; language_id?: number }>;
+  content?: Array<{
+    name?: string;
+    description?: string;
+    language_id?: number;
+  }>;
 };
 
 type BlogItem = {
@@ -50,20 +68,31 @@ type BlogDetailResponse = {
   relatedBlogs?: BlogItem[];
 };
 
-function selectByLanguage<T extends { language_id?: number }>(content?: T[], languageId = 1) {
+function selectByLanguage<T extends { language_id?: number }>(
+  content?: T[],
+  languageId = 1,
+) {
   if (!content || content.length === 0) return null;
   return content.find((item) => item.language_id === languageId) ?? content[0];
 }
 
 function escapeAttribute(value: string) {
-  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function formatDate(value?: string) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 function buildBlogImageUrl(path?: string | null) {
@@ -74,16 +103,23 @@ function buildBlogImageUrl(path?: string | null) {
 }
 
 /** Returns null only when the API says the post doesn't exist; other failures throw (500, not a 404). */
-async function fetchBlogDetail(slug: string): Promise<BlogDetailResponse | null> {
+async function fetchBlogDetail(
+  slug: string,
+): Promise<BlogDetailResponse | null> {
   for (const candidate of apiBlogSlugCandidates(slug)) {
-    const response = await fetch(`${BLOG_DETAIL_URL}/${encodeURIComponent(candidate)}`, {
-      headers: { "Content-Type": "application/json" },
-      next: { revalidate: 300 },
-    });
+    const response = await fetch(
+      `${BLOG_DETAIL_URL}/${encodeURIComponent(candidate)}`,
+      {
+        headers: { "Content-Type": "application/json" },
+        next: { revalidate: 300 },
+      },
+    );
 
     if (response.status === 404) continue;
     if (!response.ok) {
-      throw new Error(`Blog API error ${response.status} for slug "${candidate}"`);
+      throw new Error(
+        `Blog API error ${response.status} for slug "${candidate}"`,
+      );
     }
 
     const payload = await response.json();
@@ -103,7 +139,10 @@ function decodeSlug(value: string) {
 }
 
 function buildDescription(content: BlogContent | null) {
-  const source = content?.metaDescription || content?.shortDescription || stripHtml(content?.description ?? "");
+  const source =
+    content?.metaDescription ||
+    content?.shortDescription ||
+    stripHtml(content?.description ?? "");
   return truncateText(source.trim(), 155);
 }
 
@@ -114,7 +153,10 @@ type BlogDetailPageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
 
-export async function generateMetadata({ params, searchParams }: BlogDetailPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: BlogDetailPageProps): Promise<Metadata> {
   const slug = decodeSlug((await params).slug);
   const language: Language = normalizeLanguage((await searchParams)?.lang);
   const blog = (await fetchBlogDetail(slug))?.blog;
@@ -124,14 +166,21 @@ export async function generateMetadata({ params, searchParams }: BlogDetailPageP
   return buildPageMetadata({
     path: blogPath(slug),
     lang: language,
-    title: (content?.metaTitle || content?.title || "V Dental Clinics Blog").trim(),
+    title: (
+      content?.metaTitle ||
+      content?.title ||
+      "V Dental Clinics Blog"
+    ).trim(),
     description: buildDescription(content),
     image: buildBlogImageUrl(blog.thumb),
     article: { publishedTime: blog.createdAt, modifiedTime: blog.updatedAt },
   });
 }
 
-export default async function BlogDetailPage({ params, searchParams }: BlogDetailPageProps) {
+export default async function BlogDetailPage({
+  params,
+  searchParams,
+}: BlogDetailPageProps) {
   const slug = decodeSlug((await params).slug);
   const resolvedSearchParams = await searchParams;
   const language = normalizeLanguage(resolvedSearchParams?.lang);
@@ -141,7 +190,13 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
   if (!blog) notFound();
   const relatedBlogs = blogData?.relatedBlogs ?? [];
 
-  let generalSettings: { store_phone?: string; store_email?: string; facebook_url?: string; instagram_url?: string; content?: { store_description?: string } } | null;
+  let generalSettings: {
+    store_phone?: string;
+    store_email?: string;
+    facebook_url?: string;
+    instagram_url?: string;
+    content?: { store_description?: string };
+  } | null;
   try {
     const unifiedData = await fetchUnifiedData(language);
     generalSettings = unifiedData.generalSettings as typeof generalSettings;
@@ -151,9 +206,14 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
 
   const phone = generalSettings?.store_phone ?? "201050800531";
   const email = generalSettings?.store_email ?? "info@vdentaleg.com";
-  const instagramUrl = generalSettings?.instagram_url ?? "https://www.instagram.com/vdentalclinicseg/";
-  const facebookUrl = generalSettings?.facebook_url ?? "https://www.facebook.com/vdentalclinicseg/";
-  const tiktokUrl = "https://www.tiktok.com/@vdentalclinicseg?_r=1&_t=ZS-93Yyt6S1emT";
+  const instagramUrl =
+    generalSettings?.instagram_url ??
+    "https://www.instagram.com/vdentalclinicseg/";
+  const facebookUrl =
+    generalSettings?.facebook_url ??
+    "https://www.facebook.com/vdentalclinicseg/";
+  const tiktokUrl =
+    "https://www.tiktok.com/@vdentalclinicseg?_r=1&_t=ZS-93Yyt6S1emT";
   const storeDescription =
     generalSettings?.content?.store_description ??
     "Redefining dental care with precision, comfort, and lasting results.";
@@ -171,7 +231,21 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
     .replace(/<\/h1>/gi, "</h2>")
     // Images pasted in the editor have no alt text; describe them with the post title.
     .replace(/<img(?![^>]*\balt=)/gi, `<img alt="${escapeAttribute(title)}"`)
-    .replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy"');
+    .replace(/<img(?![^>]*\bloading=)/gi, '<img loading="lazy"')
+    // Uploaded images in the body get resized WebP/AVIF copies for each screen width.
+    .replace(
+      /<img\b(?![^>]*\bsrcset=)([^>]*?)\bsrc=(["'])([^"']+)\2/gi,
+      (tag, before: string, quote: string, url: string) => {
+        const image = optimizedImage(
+          /^(https?:)?\/\//i.test(url) || url.startsWith("/")
+            ? url
+            : apiImageUrl(url),
+          "(min-width: 1024px) 760px, 92vw",
+        );
+        if (!image.srcSet) return tag;
+        return `<img${before}src=${quote}${escapeAttribute(image.src)}${quote} srcset="${escapeAttribute(image.srcSet)}" sizes="${image.sizes}"`;
+      },
+    );
   const thumbUrl = buildBlogImageUrl(blog.thumb);
   const imageUrl = thumbUrl ?? "/images/blog/detail/img1.webp";
   const path = blogPath(slug);
@@ -180,7 +254,8 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
   const categories =
     blog.categories
       ?.map((category) => ({
-        name: selectByLanguage(category.content, languageId)?.name || category.slug,
+        name:
+          selectByLanguage(category.content, languageId)?.name || category.slug,
         slug: category.slug ?? "",
       }))
       .filter((category) => Boolean(category.name)) ?? [];
@@ -221,16 +296,28 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
       <main className="page-content pt-32">
         <section className="bg-[#5f724f] py-12">
           <div className="container">
-            <TransitionLink href={withLanguage("/blogs", language)} className="text-xs font-semibold uppercase tracking-[0.2em] text-white">
-              <span data-translate="blogs.back">{t(language, "blogs.back")}</span>
+            <TransitionLink
+              href={withLanguage("/blogs", language)}
+              className="text-xs font-semibold uppercase tracking-[0.2em] text-white"
+            >
+              <span data-translate="blogs.back">
+                {t(language, "blogs.back")}
+              </span>
             </TransitionLink>
             <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white" data-translate="blogs.detail.tag">
+                <p
+                  className="text-xs font-semibold uppercase tracking-[0.3em] text-white"
+                  data-translate="blogs.detail.tag"
+                >
                   {t(language, "blogs.detail.tag")}
                 </p>
-                <h1 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">{title}</h1>
-                {subtitle && <p className="mt-4 text-base text-white">{subtitle}</p>}
+                <h1 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">
+                  {title}
+                </h1>
+                {subtitle && (
+                  <p className="mt-4 text-base text-white">{subtitle}</p>
+                )}
                 <div className="mt-5 flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.2em] text-white">
                   <span>{dateLabel}</span>
                   {author && (
@@ -244,7 +331,12 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
                     {categories.map((category) => (
                       <TransitionLink
                         key={`${category.slug}-${category.name}`}
-                        href={withLanguage(category.slug ? blogCategoryPath(category.slug) : "/blogs", language)}
+                        href={withLanguage(
+                          category.slug
+                            ? blogCategoryPath(category.slug)
+                            : "/blogs",
+                          language,
+                        )}
                         className="rounded-full bg-[#F6F4E5] px-3 py-1 transition-colors hover:bg-white"
                       >
                         {category.name}
@@ -254,7 +346,15 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
                 )}
               </div>
               <div className="relative h-64 overflow-hidden rounded-3xl border border-[#E5E7E0] bg-white shadow-sm sm:h-72">
-                <img src={imageUrl} alt={title} className="h-full w-full object-cover" />
+                <img
+                  {...optimizedImage(
+                    imageUrl,
+                    "(min-width: 1024px) 480px, 92vw",
+                  )}
+                  alt={title}
+                  className="h-full w-full object-cover"
+                  fetchPriority="high"
+                />
               </div>
             </div>
           </div>
@@ -264,46 +364,79 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
           <div className="container">
             <div className="grid gap-10 lg:grid-cols-[1fr_300px] lg:items-start">
               <article className="rounded-3xl border border-[#E5E7E0] bg-white p-6 text-[#2F3C2B] shadow-sm sm:p-10">
-                <div className="blog-content text-base leading-7 text-[#4B5A45]" dangerouslySetInnerHTML={{ __html: cleanedDescription }} />
+                <div
+                  className="blog-content text-base leading-7 text-[#4B5A45]"
+                  dangerouslySetInnerHTML={{ __html: cleanedDescription }}
+                />
               </article>
 
               <aside className="space-y-6">
                 <div className="rounded-3xl border border-[#E5E7E0] bg-[#F6F4E5] p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f724f]" data-translate="blogs.sidebar.title">
+                  <p
+                    className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f724f]"
+                    data-translate="blogs.sidebar.title"
+                  >
                     {t(language, "blogs.sidebar.title")}
                   </p>
-                  <p className="mt-3 text-sm text-[#6C7A65]" data-translate="blogs.sidebar.text">
+                  <p
+                    className="mt-3 text-sm text-[#6C7A65]"
+                    data-translate="blogs.sidebar.text"
+                  >
                     {t(language, "blogs.sidebar.text")}
                   </p>
                   <TrackedWhatsAppLink
                     href={whatsappUrl}
                     className="mt-4 inline-flex items-center justify-center rounded-full bg-[#5f724f] px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white"
                   >
-                    <span data-translate="blogs.sidebar.cta">{t(language, "blogs.sidebar.cta")}</span>
+                    <span data-translate="blogs.sidebar.cta">
+                      {t(language, "blogs.sidebar.cta")}
+                    </span>
                   </TrackedWhatsAppLink>
                 </div>
 
                 {relatedBlogs.length > 0 && (
                   <div className="rounded-3xl border border-[#E5E7E0] bg-white p-6">
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#5f724f]" data-translate="blogs.related">
+                    <h3
+                      className="text-sm font-semibold uppercase tracking-[0.2em] text-[#5f724f]"
+                      data-translate="blogs.related"
+                    >
                       {t(language, "blogs.related")}
                     </h3>
                     <div className="mt-4 space-y-4">
                       {relatedBlogs.slice(0, 4).map((related) => {
-                        const relatedContent = selectByLanguage(related.content, languageId);
-                        const relatedTitle = relatedContent?.title ?? "Related blog";
-                        const relatedImage = buildBlogImageUrl(related.thumb) ?? "/images/blog/small/img1.webp";
+                        const relatedContent = selectByLanguage(
+                          related.content,
+                          languageId,
+                        );
+                        const relatedTitle =
+                          relatedContent?.title ?? "Related blog";
+                        const relatedImage =
+                          buildBlogImageUrl(related.thumb) ??
+                          "/images/blog/small/img1.webp";
                         return (
                           <TransitionLink
                             key={related.id ?? related.slug ?? relatedTitle}
-                            href={withLanguage(related.slug ? blogPath(related.slug) : "/blogs", language)}
+                            href={withLanguage(
+                              related.slug ? blogPath(related.slug) : "/blogs",
+                              language,
+                            )}
                             className="flex flex-col gap-3 rounded-2xl border border-transparent p-2 transition-colors hover:border-[#E5E7E0]"
                           >
                             <div className="h-40 w-full overflow-hidden rounded-2xl bg-[#F3F4EF]">
-                              <img src={relatedImage} alt={relatedTitle} className="h-full w-full object-cover" loading="lazy" />
+                              <img
+                                {...optimizedImage(
+                                  relatedImage,
+                                  "(min-width: 1024px) 280px, 92vw",
+                                )}
+                                alt={relatedTitle}
+                                className="h-full w-full object-cover"
+                                loading="lazy"
+                              />
                             </div>
                             <div>
-                              <p className="text-sm font-semibold text-[#2F3C2B]">{relatedTitle}</p>
+                              <p className="text-sm font-semibold text-[#2F3C2B]">
+                                {relatedTitle}
+                              </p>
                               <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#8A9882]">
                                 {formatDate(related.createdAt)}
                               </p>
@@ -319,9 +452,13 @@ export default async function BlogDetailPage({ params, searchParams }: BlogDetai
           </div>
         </section>
       </main>
-      <HomeFooter storeDescription={storeDescription} instagramUrl={instagramUrl} facebookUrl={facebookUrl} tiktokUrl={tiktokUrl} />
+      <HomeFooter
+        storeDescription={storeDescription}
+        instagramUrl={instagramUrl}
+        facebookUrl={facebookUrl}
+        tiktokUrl={tiktokUrl}
+      />
       <FloatingActions phone={phone} />
     </div>
   );
 }
-

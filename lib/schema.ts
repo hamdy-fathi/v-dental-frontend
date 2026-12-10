@@ -76,12 +76,30 @@ export function branchSchema(
   return { "@context": "https://schema.org", ...dentist(branch, input) };
 }
 
-/** The treatments on the services page, each linked to its card (#slug) and offered by both branches. */
-export function servicesListSchema(input: {
-  lang: Language;
-  services: Array<{ slug: string; name: string; description: string }>;
-}) {
-  const provider = BRANCHES.map((branch) => ({ "@type": "Dentist", "@id": `${SITE_URL}${branch.path}#dentist`, name: branch.businessName }));
+type ServiceInput = { slug: string; name: string; description: string; image?: string };
+
+/** A treatment on its own page (/services/<slug>), offered by both branches. */
+function serviceNode(service: ServiceInput, lang: Language) {
+  const path = `/services/${service.slug}`;
+  return {
+    "@type": "Service",
+    "@id": `${SITE_URL}${path}#service`,
+    name: service.name,
+    serviceType: service.name,
+    description: service.description,
+    url: localizedUrl(path, lang),
+    image: service.image ? new URL(service.image, SITE_URL).toString() : undefined,
+    provider: BRANCHES.map((branch) => ({ "@type": "Dentist", "@id": `${SITE_URL}${branch.path}#dentist`, name: branch.businessName })),
+    areaServed: BRANCHES.map((branch) => ({ "@type": "Place", name: branch.addressLocality })),
+  };
+}
+
+export function serviceSchema(service: ServiceInput, lang: Language) {
+  return { "@context": "https://schema.org", ...serviceNode(service, lang) };
+}
+
+/** The treatments on the services page, each linked to its own page and offered by both branches. */
+export function servicesListSchema(input: { lang: Language; services: ServiceInput[] }) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -89,16 +107,7 @@ export function servicesListSchema(input: {
     itemListElement: input.services.map((service, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: {
-        "@type": "Service",
-        "@id": `${SITE_URL}/services#${service.slug}`,
-        name: service.name,
-        serviceType: service.name,
-        description: service.description,
-        url: `${localizedUrl("/services", input.lang)}#${service.slug}`,
-        provider,
-        areaServed: BRANCHES.map((branch) => ({ "@type": "Place", name: branch.addressLocality })),
-      },
+      item: serviceNode(service, input.lang),
     })),
   };
 }

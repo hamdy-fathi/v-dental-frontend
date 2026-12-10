@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/lib/images";
 /** Shared look for the services and branch pages (cream hero, olive buttons, 1200px content). */
 
 export const WRAP = "mx-auto w-full max-w-[1264px] px-5 sm:px-8";
@@ -119,7 +120,7 @@ export function Avatar({
   if (photo) {
     return (
       <img
-        src={photo}
+        {...optimizedImage(photo, `${size}px`)}
         alt={name}
         width={size}
         height={size}

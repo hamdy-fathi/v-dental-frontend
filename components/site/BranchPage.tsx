@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/lib/images";
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
@@ -154,7 +155,11 @@ export default async function BranchPage({
             </div>
           </div>
           <img
-            src={photos[0] ?? FALLBACK_PHOTO}
+            {...optimizedImage(
+              photos[0] ?? FALLBACK_PHOTO,
+              "(min-width: 1024px) 560px, 92vw",
+            )}
+            fetchPriority="high"
             alt={
               photos[0]
                 ? `${branch.businessName} – ${copy.short}`
@@ -291,7 +296,7 @@ export default async function BranchPage({
                   }
                 >
                   <img
-                    src={photo}
+                    {...optimizedImage(photo, "(min-width: 1024px) 50vw, 92vw")}
                     alt={`${branch.businessName} – ${copy.short} (${index + 2})`}
                     loading="lazy"
                     className={`w-full rounded-[24px] object-cover ${

@@ -6,9 +6,18 @@ import { SERVICE_SLUGS, type ServiceSlug } from "./types";
 
 export type { ServiceSlug } from "./types";
 
-/** Link to a treatment's card on the services page, e.g. /services?lang=ar#dental-implants. */
+/** Path of a treatment's own page, e.g. /services/dental-implants. */
+export function servicePath(slug: ServiceSlug | string) {
+  return `/services/${slug}`;
+}
+
+/** Link to a treatment's own page in a language, e.g. /services/dental-implants?lang=ar. */
 export function serviceHref(slug: ServiceSlug | string, language: Language) {
-  return withLanguage(`/services#${slug}`, language);
+  return withLanguage(servicePath(slug), language);
+}
+
+export function isServiceSlug(value: string): value is ServiceSlug {
+  return (SERVICE_SLUGS as readonly string[]).includes(value);
 }
 
 /** CMS doctors whose title matches the treatment (e.g. "Consultant in Orthodontics"). */
@@ -61,6 +70,49 @@ export const COST_FAQ: Record<Language, { question: string; answer: string }> =
         "تختلف التكلفة حسب الحالة: عدد الأسنان والخامات المستخدمة وخطة العلاج. يحدد لك الطبيب الخطة والتكلفة بدقة بعد الاستشارة والكشف. راسلنا على واتساب أو اتصل بنا للحجز.",
     },
   };
+
+/** Labels used only on a treatment's own page (/services/<slug>). */
+export const SERVICE_PAGE_UI: Record<
+  Language,
+  {
+    whatIs: string;
+    goodFor: string;
+    steps: string;
+    stepsLead: string;
+    results: string;
+    otherTreatments: string;
+    allServices: string;
+    ctaTitle: string;
+    ctaText: string;
+  }
+> = {
+  en: {
+    whatIs: "About the treatment",
+    goodFor: "Is it right for you?",
+    steps: "How the treatment works",
+    stepsLead:
+      "Every plan starts with an examination, so you know the steps, the timeline and the cost before treatment begins.",
+    results: "Real results",
+    otherTreatments: "Other treatments",
+    allServices: "All services",
+    ctaTitle: "Book your consultation",
+    ctaText:
+      "Your dentist examines you, explains your options and gives you the plan and cost before anything starts. Visit either branch, no referral needed.",
+  },
+  ar: {
+    whatIs: "عن العلاج",
+    goodFor: "هل يناسبك هذا العلاج؟",
+    steps: "خطوات العلاج",
+    stepsLead:
+      "تبدأ كل خطة بكشف دقيق، لتعرف الخطوات والمدة والتكلفة قبل بدء العلاج.",
+    results: "نتائج حقيقية",
+    otherTreatments: "علاجات أخرى",
+    allServices: "كل الخدمات",
+    ctaTitle: "احجز استشارتك",
+    ctaText:
+      "يفحصك الطبيب ويشرح لك الخيارات المتاحة ويحدد لك الخطة والتكلفة قبل أي خطوة. زُرنا في أي من الفرعين دون الحاجة إلى تحويل.",
+  },
+};
 
 /** UI labels used on the services and branch pages. */
 export const SERVICE_UI: Record<

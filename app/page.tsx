@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { apiImageUrl, fetchUnifiedData, type UnifiedData } from "@/lib/unified-data";
+import {
+  apiImageUrl,
+  fetchUnifiedData,
+  type UnifiedData,
+} from "@/lib/unified-data";
 import LanguageClientInit from "@/components/LanguageClientInit";
 import JsonLd from "@/components/JsonLd";
 import { socialProfileUrl, whatsappHref } from "@/lib/contact";
@@ -19,7 +23,13 @@ import {
   TestimonialsSection,
   WhyChooseSection,
 } from "@/components/home";
-import type { AvailableDoctor, BranchItem, DoctorItem, FeatureItem, ReviewItem } from "@/components/home/types";
+import type {
+  AvailableDoctor,
+  BranchItem,
+  DoctorItem,
+  FeatureItem,
+  ReviewItem,
+} from "@/components/home/types";
 
 export const revalidate = 300;
 
@@ -27,9 +37,15 @@ type HomePageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
 
-export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: HomePageProps): Promise<Metadata> {
   const language = normalizeLanguage((await searchParams)?.lang);
-  return buildPageMetadata({ path: "/", lang: language, ...PAGE_SEO.home[language] });
+  return buildPageMetadata({
+    path: "/",
+    lang: language,
+    ...PAGE_SEO.home[language],
+  });
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
@@ -41,7 +57,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     if (language === "en") {
       data = await fetchUnifiedData(language);
     } else {
-      const [langData, enData] = await Promise.all([fetchUnifiedData(language), fetchUnifiedData("en")]);
+      const [langData, enData] = await Promise.all([
+        fetchUnifiedData(language),
+        fetchUnifiedData("en"),
+      ]);
       data = langData;
       englishData = enData;
     }
@@ -58,68 +77,85 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       sectionDoctors: null,
     };
   }
-  const generalSettings = data.generalSettings as
-    | { store_phone?: string; store_email?: string; facebook_url?: string; instagram_url?: string; content?: { store_description?: string } }
-    | null;
-  const sectionOne = data.sectionOne as
-    | {
-        main_headline?: string;
-        sub_headline?: string;
-        doctor_count_text?: string;
-        main_clinic_image?: string;
-        talk_doctors_images?: string[];
-        additional_clinic_images?: string[];
-        available_doctors_images?: Array<{ image?: string; name?: string; short_description?: string }>;
-      }
-    | null;
-  const sectionTwo = data.sectionTwo as { main_headline?: string; description?: string; main_clinic_image?: string } | null;
-  const sectionThree = data.sectionThree as
-    | { main_headline?: string; description?: string; services_images?: string[]; service_image_before?: string; service_image_after?: string }
-    | null;
-  const englishSectionThree = englishData?.sectionThree as
-    | { service_image_before?: string; service_image_after?: string }
-    | null;
-  const sectionFour = data.sectionFour as
-    | {
-        main_headline?: string;
-        main_description?: string;
-        features?: Array<{ title?: string; description?: string; image?: string }>;
-        right_section_image_1?: string;
-        right_section_image_2?: string;
-        right_section_image_3?: string;
-        right_section_image_4?: string;
-      }
-    | null;
-  const sectionFive = data.sectionFive as
-    | { doctor_image?: string; about_services?: string[]; experience_years?: string | number }
-    | null;
-  const englishSectionFive = englishData?.sectionFive as
-    | { doctor_image?: string }
-    | null;
-  const sectionReviews = data.sectionReviews as
-    | { reviews?: ReviewItem[]; content?: { reviews?: ReviewItem[] } }
-    | null;
-  const sectionBranches = data.sectionBranches as
-    | { branches?: BranchItem[] }
-    | null;
-  const sectionDoctors = data.sectionDoctors as
-    | {
-        title?: string;
-        description?: string;
-        doctors?: DoctorItem[];
-      }
-    | null;
-  const englishSectionDoctors = englishData?.sectionDoctors as
-    | {
-        doctors?: DoctorItem[];
-      }
-    | null;
+  const generalSettings = data.generalSettings as {
+    store_phone?: string;
+    store_email?: string;
+    facebook_url?: string;
+    instagram_url?: string;
+    content?: { store_description?: string };
+  } | null;
+  const sectionOne = data.sectionOne as {
+    main_headline?: string;
+    sub_headline?: string;
+    doctor_count_text?: string;
+    main_clinic_image?: string;
+    talk_doctors_images?: string[];
+    additional_clinic_images?: string[];
+    available_doctors_images?: Array<{
+      image?: string;
+      name?: string;
+      short_description?: string;
+    }>;
+  } | null;
+  const sectionTwo = data.sectionTwo as {
+    main_headline?: string;
+    description?: string;
+    main_clinic_image?: string;
+  } | null;
+  const sectionThree = data.sectionThree as {
+    main_headline?: string;
+    description?: string;
+    services_images?: string[];
+    service_image_before?: string;
+    service_image_after?: string;
+  } | null;
+  const englishSectionThree = englishData?.sectionThree as {
+    service_image_before?: string;
+    service_image_after?: string;
+  } | null;
+  const sectionFour = data.sectionFour as {
+    main_headline?: string;
+    main_description?: string;
+    features?: Array<{ title?: string; description?: string; image?: string }>;
+    right_section_image_1?: string;
+    right_section_image_2?: string;
+    right_section_image_3?: string;
+    right_section_image_4?: string;
+  } | null;
+  const sectionFive = data.sectionFive as {
+    doctor_image?: string;
+    about_services?: string[];
+    experience_years?: string | number;
+  } | null;
+  const englishSectionFive = englishData?.sectionFive as {
+    doctor_image?: string;
+  } | null;
+  const sectionReviews = data.sectionReviews as {
+    reviews?: ReviewItem[];
+    content?: { reviews?: ReviewItem[] };
+  } | null;
+  const sectionBranches = data.sectionBranches as {
+    branches?: BranchItem[];
+  } | null;
+  const sectionDoctors = data.sectionDoctors as {
+    title?: string;
+    description?: string;
+    doctors?: DoctorItem[];
+  } | null;
+  const englishSectionDoctors = englishData?.sectionDoctors as {
+    doctors?: DoctorItem[];
+  } | null;
 
   const phone = generalSettings?.store_phone ?? "201050800531";
   const email = generalSettings?.store_email ?? "info@vdentaleg.com";
-  const instagramUrl = generalSettings?.instagram_url ?? "https://www.instagram.com/vdentalclinicseg/";
-  const facebookUrl = generalSettings?.facebook_url ?? "https://www.facebook.com/vdentalclinicseg/";
-  const tiktokUrl = "https://www.tiktok.com/@vdentalclinicseg?_r=1&_t=ZS-93Yyt6S1emT";
+  const instagramUrl =
+    generalSettings?.instagram_url ??
+    "https://www.instagram.com/vdentalclinicseg/";
+  const facebookUrl =
+    generalSettings?.facebook_url ??
+    "https://www.facebook.com/vdentalclinicseg/";
+  const tiktokUrl =
+    "https://www.tiktok.com/@vdentalclinicseg?_r=1&_t=ZS-93Yyt6S1emT";
   const storeDescription =
     generalSettings?.content?.store_description ??
     "Redefining dental care with precision, comfort, and lasting results.";
@@ -129,44 +165,68 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     .map((url) => socialProfileUrl(url)?.split("?")[0])
     .filter((url): url is string => Boolean(url));
 
-  const heroHeadline = sectionOne?.main_headline ?? "We give a vibe to every Smile Quickly";
-  const heroSubHeadline = sectionOne?.sub_headline ?? "Your Dental health is our main concern";
+  const heroHeadline =
+    sectionOne?.main_headline ?? "We give a vibe to every Smile Quickly";
+  const heroSubHeadline =
+    sectionOne?.sub_headline ?? "Your Dental health is our main concern";
   const doctorCountText = sectionOne?.doctor_count_text ?? "215";
 
-  const talkDoctorsImages =
-    sectionOne?.talk_doctors_images?.length
-      ? sectionOne.talk_doctors_images.map((img) => apiImageUrl(img)).filter((img): img is string => Boolean(img))
-      : [
-          "/assets/images/50-50/WhatsApp Image 2025-07-15 at 19.44.11 (1).png",
-          "/assets/images/50-50/WhatsApp Image 2025-07-15 at 19.44.11 (2).png",
-          "/assets/images/50-50/WhatsApp Image 2025-07-15 at 19.44.11 (3).png",
-          "/assets/images/50-50/WhatsApp Image 2025-07-15 at 19.44.11 (4).png",
-        ];
+  const talkDoctorsImages = sectionOne?.talk_doctors_images?.length
+    ? sectionOne.talk_doctors_images
+        .map((img) => apiImageUrl(img))
+        .filter((img): img is string => Boolean(img))
+    : [
+        "/assets/images/50-50/v-dental-dentist-1.png",
+        "/assets/images/50-50/v-dental-dentist-2.png",
+        "/assets/images/50-50/v-dental-dentist-3.png",
+        "/assets/images/50-50/v-dental-dentist-4.png",
+      ];
 
-  const additionalClinicImages =
-    sectionOne?.additional_clinic_images?.length
-      ? sectionOne.additional_clinic_images.map((img) => apiImageUrl(img)).filter((img): img is string => Boolean(img))
-      : ["/images/hero-banner/img3.webp", "/assets/images/1/img6.webp", "/assets/images/1/img5.webp"];
+  const additionalClinicImages = sectionOne?.additional_clinic_images?.length
+    ? sectionOne.additional_clinic_images
+        .map((img) => apiImageUrl(img))
+        .filter((img): img is string => Boolean(img))
+    : [
+        "/images/hero-banner/img3.webp",
+        "/assets/images/1/img6.webp",
+        "/assets/images/1/img5.webp",
+      ];
 
-  const mainClinicImage = apiImageUrl(sectionOne?.main_clinic_image) ?? "/assets/images/1/main.jpg";
-  const availableDoctor = sectionOne?.available_doctors_images?.[0] as AvailableDoctor | undefined;
+  const mainClinicImage =
+    apiImageUrl(sectionOne?.main_clinic_image) ?? "/assets/images/1/main.jpg";
+  const availableDoctor = sectionOne?.available_doctors_images?.[0] as
+    AvailableDoctor | undefined;
   const availableDoctorImage =
-    apiImageUrl(availableDoctor?.image) ?? "/assets/images/50-50/WhatsApp Image 2025-07-15 at 19.44.11 (5).png";
+    apiImageUrl(availableDoctor?.image) ??
+    "/assets/images/50-50/v-dental-dentist-5.png";
 
-  const servicesImages =
-    sectionThree?.services_images?.length
-      ? sectionThree.services_images.map((img) => apiImageUrl(img)).filter((img): img is string => Boolean(img))
-      : ["/assets/images/4/img1.webp", "/assets/images/4/img2.webp", "/assets/images/4/img3.webp", "/assets/images/4/img4.webp"];
+  const servicesImages = sectionThree?.services_images?.length
+    ? sectionThree.services_images
+        .map((img) => apiImageUrl(img))
+        .filter((img): img is string => Boolean(img))
+    : [
+        "/assets/images/4/img1.webp",
+        "/assets/images/4/img2.webp",
+        "/assets/images/4/img3.webp",
+        "/assets/images/4/img4.webp",
+      ];
 
   const beforeImage =
-    apiImageUrl(englishSectionThree?.service_image_before ?? sectionThree?.service_image_before) ?? "/assets/images/875-500";
+    apiImageUrl(
+      englishSectionThree?.service_image_before ??
+        sectionThree?.service_image_before,
+    ) ?? "/assets/images/875-500";
   const afterImage =
-    apiImageUrl(englishSectionThree?.service_image_after ?? sectionThree?.service_image_after) ?? "/assets/images/875-500";
+    apiImageUrl(
+      englishSectionThree?.service_image_after ??
+        sectionThree?.service_image_after,
+    ) ?? "/assets/images/875-500";
 
   const reviewsData: ReviewItem[] =
-    sectionReviews?.content?.reviews && Array.isArray(sectionReviews.content.reviews)
+    sectionReviews?.content?.reviews &&
+    Array.isArray(sectionReviews.content.reviews)
       ? sectionReviews.content.reviews
-      : sectionReviews?.reviews ?? [];
+      : (sectionReviews?.reviews ?? []);
   const reviewsList = reviewsData.length
     ? reviewsData
     : [
@@ -189,7 +249,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           reviewer_name: "bahaa makkawi",
         },
         {
-          image: "/assets/images/200/WhatsApp Image 2025-07-16 at 00.03.25.png",
+          image: "/assets/images/200/smile-before-after.png",
           rating: 5,
           rating_text: "Best Treatment",
           review_text:
@@ -200,7 +260,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ];
 
   const branches =
-    sectionBranches?.branches && Array.isArray(sectionBranches.branches) ? sectionBranches.branches : [];
+    sectionBranches?.branches && Array.isArray(sectionBranches.branches)
+      ? sectionBranches.branches
+      : [];
   const branchesList = branches.length
     ? branches
     : [
@@ -215,14 +277,20 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           iframe:
             "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d13812.842295149014!2d31.3685173!3d30.059498!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14583ddb349a7dab%3A0xbc68f6c7b7cf7899!2sV%20Dental%20Clinics%20Nasr%20City!5e0!3m2!1sar!2seg!4v1754518156521!5m2!1sar!2seg",
           working_hours: "sat-thu: 3:00pm-10:00pm\nfri: no working",
-          address: "Clinic 417, Medical Center, 3, Nasr City, Cairo Governorate 4450113",
+          address:
+            "Clinic 417, Medical Center, 3, Nasr City, Cairo Governorate 4450113",
         },
       ];
 
   const doctors =
-    sectionDoctors?.doctors && Array.isArray(sectionDoctors.doctors) ? sectionDoctors.doctors : [];
+    sectionDoctors?.doctors && Array.isArray(sectionDoctors.doctors)
+      ? sectionDoctors.doctors
+      : [];
   const englishDoctors =
-    englishSectionDoctors?.doctors && Array.isArray(englishSectionDoctors.doctors) ? englishSectionDoctors.doctors : [];
+    englishSectionDoctors?.doctors &&
+    Array.isArray(englishSectionDoctors.doctors)
+      ? englishSectionDoctors.doctors
+      : [];
   const doctorsSource = doctors.length ? doctors : englishDoctors;
   const doctorsList = doctorsSource.length
     ? doctorsSource.map((doctor, index) => {
@@ -237,7 +305,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {
           name: "Dr. Shimaa Safwat",
           short_description: "Medical Dermatologist",
-          small_image: "/assets/images/120-120/WhatsApp Image 2025-07-15 at 19.44.11 (3).png",
+          small_image: "/assets/images/120-120/v-dental-dentist-3.png",
           image_main: "/assets/images/1/doc1.png",
           instagram: instagramUrl,
           facebook: facebookUrl,
@@ -245,7 +313,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {
           name: "Dr. Amr Shaker",
           short_description: "Orthodontist",
-          small_image: "/assets/images/120-120/WhatsApp Image 2025-07-15 at 19.44.11 (2).png",
+          small_image: "/assets/images/120-120/v-dental-dentist-2.png",
           image_main: "/assets/images/1/doc2.png",
           instagram: instagramUrl,
           facebook: facebookUrl,
@@ -253,7 +321,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {
           name: "Dr. Riham Adel",
           short_description: "Endodontist",
-          small_image: "/assets/images/120-120/WhatsApp Image 2025-07-15 at 19.44.11 (4).png",
+          small_image: "/assets/images/120-120/v-dental-dentist-4.png",
           image_main: "/assets/images/1/doc3.png",
           instagram: instagramUrl,
           facebook: facebookUrl,
@@ -261,7 +329,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {
           name: "Dr. Dina Mostafa",
           short_description: "Paedodontist",
-          small_image: "/assets/images/120-120/WhatsApp Image 2025-07-15 at 19.44.11 (5).png",
+          small_image: "/assets/images/120-120/v-dental-dentist-5.png",
           image_main: "/assets/images/1/doc4.png",
           instagram: instagramUrl,
           facebook: facebookUrl,
@@ -270,7 +338,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const aboutServices =
     sectionFive?.about_services && sectionFive.about_services.length
       ? sectionFive.about_services
-      : ["Teeth Whitening", "Root Canal", "Dental Implants", "Orthodontics", "Pediatric Dentistry", "Cosmetic Dentistry"];
+      : [
+          "Teeth Whitening",
+          "Root Canal",
+          "Dental Implants",
+          "Orthodontics",
+          "Pediatric Dentistry",
+          "Cosmetic Dentistry",
+        ];
 
   const features = (sectionFour?.features ?? []) as FeatureItem[];
   const featuresList = features.length
@@ -280,7 +355,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           title: "Uncompromised Hygiene Standards",
           description:
             "Your health and safety are our top priority. We adhere to the most stringent sterilization protocols and maintain a pristine environment, ensuring every visit is worry-free and secure.",
-          image: "/assets/images/5/476836356_122204218334233586_716855594761193000_n (1).jpg",
+          image:
+            "/assets/images/5/476836356_122204218334233586_716855594761193000_n (1).jpg",
         },
         {
           title: "Cutting-Edge Dental Technology",
@@ -295,13 +371,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           image: "/assets/images/200/7.png",
         },
       ];
-  const rightSectionImage1 = apiImageUrl(sectionFour?.right_section_image_1) ?? "/assets/images/5/9.jpeg";
-  const rightSectionImage2 = apiImageUrl(sectionFour?.right_section_image_2) ?? "/assets/images/200/5.png";
-  const rightSectionImage3 = apiImageUrl(sectionFour?.right_section_image_3) ?? "/assets/images/200/1.png";
-  const rightSectionImage4 = apiImageUrl(sectionFour?.right_section_image_4) ?? "/assets/images/5/11.jpeg";
+  const rightSectionImage1 =
+    apiImageUrl(sectionFour?.right_section_image_1) ??
+    "/assets/images/5/9.jpeg";
+  const rightSectionImage2 =
+    apiImageUrl(sectionFour?.right_section_image_2) ??
+    "/assets/images/200/5.png";
+  const rightSectionImage3 =
+    apiImageUrl(sectionFour?.right_section_image_3) ??
+    "/assets/images/200/1.png";
+  const rightSectionImage4 =
+    apiImageUrl(sectionFour?.right_section_image_4) ??
+    "/assets/images/5/11.jpeg";
 
   const doctorImage =
-    apiImageUrl(englishSectionFive?.doctor_image ?? sectionFive?.doctor_image) ?? "/assets/images/200/dr seif.png";
+    apiImageUrl(
+      englishSectionFive?.doctor_image ?? sectionFive?.doctor_image,
+    ) ?? "/assets/images/200/dr seif.png";
   const experienceYears = sectionFive?.experience_years ?? "20";
 
   return (
@@ -331,12 +417,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           language={language}
         />
         <AboutSection
-          mainHeadline={sectionTwo?.main_headline ?? "We Care About Your Dental Health"}
+          mainHeadline={
+            sectionTwo?.main_headline ?? "We Care About Your Dental Health"
+          }
           description={
             sectionTwo?.description ??
             "We are dedicated to nurturing your oral well-being with unwavering commitment, cutting-edge expertise, and a gentle touch that makes every visit a positive experience."
           }
-          mainClinicImage={apiImageUrl(sectionTwo?.main_clinic_image) ?? "/assets/images/2/5.jpeg"}
+          mainClinicImage={
+            apiImageUrl(sectionTwo?.main_clinic_image) ??
+            "/assets/images/2/5.jpeg"
+          }
         />
         <DoctorsSection
           title={sectionDoctors?.title ?? "Highly Qualified Team"}
@@ -348,7 +439,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           phone={phone}
         />
         <ServicesSection
-          mainHeadline={sectionThree?.main_headline ?? "The Best Quality Service You Can Get"}
+          mainHeadline={
+            sectionThree?.main_headline ??
+            "The Best Quality Service You Can Get"
+          }
           description={
             sectionThree?.description ??
             "Where cutting-edge technology meets compassionate care for results that speak for themselves."
@@ -358,7 +452,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           afterImage={afterImage}
         />
         <WhyChooseSection
-          mainHeadline={sectionFour?.main_headline ?? "Why Choose V Dental Clinics"}
+          mainHeadline={
+            sectionFour?.main_headline ?? "Why Choose V Dental Clinics"
+          }
           mainDescription={
             sectionFour?.main_description ??
             "Because your oral health is intrinsically linked to your overall vitality, and we are committed to enhancing both."
@@ -383,10 +479,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         />
         <BranchesSection branches={branchesList} language={language} />
       </main>
-      <HomeFooter storeDescription={storeDescription} instagramUrl={instagramUrl} facebookUrl={facebookUrl} tiktokUrl={tiktokUrl} />
+      <HomeFooter
+        storeDescription={storeDescription}
+        instagramUrl={instagramUrl}
+        facebookUrl={facebookUrl}
+        tiktokUrl={tiktokUrl}
+      />
       <FloatingActions phone={phone} />
     </div>
   );
 }
-
-
