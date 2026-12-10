@@ -62,7 +62,7 @@ export const BRANCHES: Branch[] = [
           "Clinic 121, The Fount Mall, Abdullah Ibn Salamah St., New Cairo, Cairo",
         seoTitle: "Dentist in New Cairo – V Dental Clinics, The Fount Mall",
         seoDescription:
-          "V Dental Clinics New Cairo: specialist dentists at The Fount Mall, Fifth Settlement. Open Sat–Thu 3–11 PM. Book on WhatsApp or call +20 105 080 0531.",
+          "V Dental Clinics New Cairo: specialist dentists at The Fount Mall, Fifth Settlement. Open Sat–Thu 2–10 PM. Book on WhatsApp or call +20 105 080 0531.",
         h1: "V Dental Clinics New Cairo – Dental Clinic in the Fifth Settlement",
         subtitle: "Clinic 121, The Fount Mall, Abdullah Ibn Salamah St.",
         intro: [
@@ -82,7 +82,7 @@ export const BRANCHES: Branch[] = [
           "عيادة 121، ذا فاونت مول (The Fount Mall)، شارع عبد الله بن سلامة، التجمع الخامس، القاهرة الجديدة",
         seoTitle: "دكتور أسنان في التجمع الخامس – V Dental Clinics",
         seoDescription:
-          "فرع V Dental Clinics بالتجمع الخامس داخل ذا فاونت مول: أطباء أسنان متخصصون. مفتوح السبت–الخميس 3–11 مساءً. احجز عبر واتساب أو اتصل 01050800531.",
+          "فرع V Dental Clinics بالتجمع الخامس داخل ذا فاونت مول: أطباء أسنان متخصصون. مفتوح السبت–الخميس 2–10 مساءً. احجز عبر واتساب أو اتصل 01050800531.",
         h1: "V Dental Clinics التجمع الخامس – عيادة أسنان في القاهرة الجديدة",
         subtitle: "عيادة 121، ذا فاونت مول، شارع عبد الله بن سلامة",
         intro: [
@@ -116,7 +116,7 @@ export const BRANCHES: Branch[] = [
         address: "Clinic 417, Medical Center 3, Nasr City, Cairo",
         seoTitle: "Dentist in Nasr City – V Dental Clinics",
         seoDescription:
-          "V Dental Clinics Nasr City: specialist dentists at Medical Center 3, Clinic 417. Open Sat–Thu 3–11 PM. Book on WhatsApp or call +20 108 097 9977.",
+          "V Dental Clinics Nasr City: specialist dentists at Medical Center 3, Clinic 417. Open Sat–Thu 2–10 PM. Book on WhatsApp or call +20 108 097 9977.",
         h1: "V Dental Clinics Nasr City – Dental Clinic in Nasr City, Cairo",
         subtitle: "Clinic 417, Medical Center 3, Nasr City",
         intro: [
@@ -135,7 +135,7 @@ export const BRANCHES: Branch[] = [
         address: "عيادة 417، Medical Center 3، مدينة نصر، القاهرة",
         seoTitle: "دكتور أسنان في مدينة نصر – V Dental Clinics",
         seoDescription:
-          "فرع V Dental Clinics بمدينة نصر، عيادة 417 بالمركز الطبي 3: أطباء أسنان متخصصون. مفتوح السبت–الخميس 3–11 مساءً. احجز عبر واتساب أو اتصل 01080979977.",
+          "فرع V Dental Clinics بمدينة نصر، عيادة 417 بالمركز الطبي 3: أطباء أسنان متخصصون. مفتوح السبت–الخميس 2–10 مساءً. احجز عبر واتساب أو اتصل 01080979977.",
         h1: "V Dental Clinics مدينة نصر – عيادة أسنان في مدينة نصر",
         subtitle: "عيادة 417، Medical Center 3، مدينة نصر",
         intro: [

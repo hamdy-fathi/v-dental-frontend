@@ -5,8 +5,8 @@ import { LOGO_URL, SITE_NAME, SITE_URL, localizedUrl } from "@/lib/seo";
 const OPENING_HOURS = {
   "@type": "OpeningHoursSpecification",
   dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-  opens: "15:00",
-  closes: "23:00",
+  opens: "14:00",
+  closes: "22:00",
 };
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;

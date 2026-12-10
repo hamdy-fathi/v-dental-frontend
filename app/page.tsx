@@ -269,14 +269,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {
           iframe:
             "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d13816.307432317535!2d31.4851926!3d30.0346528!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14582310a8ffcf49%3A0x6a808543544b2525!2sV%20Dental%20Clinics!5e0!3m2!1sar!2seg!4v1754518284670!5m2!1sar!2seg",
-          working_hours: "sat-thu: 3:00pm-10:00pm\nfri: no working",
+          working_hours: "sat-thu: 2:00pm-10:00pm\nfri: no working",
           address:
             "clinic 121, Abdullah ibn salamah, the fount mall, قسم أول القاهرة الجديدة، محافظة القاهرة‬ 11865",
         },
         {
           iframe:
             "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d13812.842295149014!2d31.3685173!3d30.059498!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14583ddb349a7dab%3A0xbc68f6c7b7cf7899!2sV%20Dental%20Clinics%20Nasr%20City!5e0!3m2!1sar!2seg!4v1754518156521!5m2!1sar!2seg",
-          working_hours: "sat-thu: 3:00pm-10:00pm\nfri: no working",
+          working_hours: "sat-thu: 2:00pm-10:00pm\nfri: no working",
           address:
             "Clinic 417, Medical Center, 3, Nasr City, Cairo Governorate 4450113",
         },
