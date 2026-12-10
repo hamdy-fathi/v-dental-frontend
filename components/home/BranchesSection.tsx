@@ -1,12 +1,15 @@
 import { Clock, MapPin } from "lucide-react";
 import { extractIframeSrc, normalizeLineBreaks } from "@/lib/unified-data";
 import type { BranchItem } from "./types";
+import type { Language } from "@/lib/unified-data";
+import { t } from "@/lib/translations";
 
 type BranchesSectionProps = {
   branches: BranchItem[];
+  language: Language;
 };
 
-export default function BranchesSection({ branches }: BranchesSectionProps) {
+export default function BranchesSection({ branches, language }: BranchesSectionProps) {
   return (
     <section id="branches" className="bg-[#F7F5EA] py-16">
       <div className="container">
@@ -36,7 +39,7 @@ export default function BranchesSection({ branches }: BranchesSectionProps) {
                       </div>
                     <div className="min-h-[96px]">
                       <h5 className="text-sm font-semibold text-[#2F3C2B]" data-translate="branch.working_hours">
-                        Working Hours:
+                        {t(language, "branch.working_hours")}
                       </h5>
                       <p className="mt-2 text-sm text-[#6C7A65]">
                         {workingLines.map((line: string, lineIndex: number) => (
@@ -54,7 +57,7 @@ export default function BranchesSection({ branches }: BranchesSectionProps) {
                     </div>
                     <div className="min-h-[96px]">
                       <h5 className="text-sm font-semibold text-[#2F3C2B]" data-translate="branch.office_address">
-                        Clinic Address:
+                        {t(language, "branch.office_address")}
                       </h5>
                       <p className="mt-2 text-sm text-[#6C7A65]">
                         {addressLines.map((line: string, lineIndex: number) => (

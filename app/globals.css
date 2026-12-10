@@ -225,3 +225,22 @@ a:hover {
   display: block;
   margin: 0 auto;
 }
+
+/*
+ * Service and branch pages (components/site): neutral defaults for elements the browser styles
+ * (heading/figure/dd margins, link colour, the <summary> marker). Zero specificity, so Tailwind
+ * classes on the elements still win.
+ */
+:where(.site-page) :where(h1, h2, h3, p, figure, dl, dd, ul, ol) {
+  margin: 0;
+}
+:where(.site-page) :where(a) {
+  color: inherit;
+}
+:where(.site-page) :where(*) {
+  border-width: 0;
+  border-style: solid;
+}
+:where(.site-page) summary::-webkit-details-marker {
+  display: none;
+}

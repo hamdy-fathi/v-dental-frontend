@@ -5,6 +5,8 @@ export type DoctorItem = {
   image_main?: string;
   instagram?: string;
   facebook?: string;
+  /** Branch ids set in the admin ("new-cairo", "nasr-city"). */
+  branches?: string[];
 };
 
 export type ReviewItem = {
@@ -20,6 +22,8 @@ export type BranchItem = {
   iframe?: string;
   working_hours?: string;
   address?: string;
+  /** Branch photos uploaded in the admin. */
+  images?: string[];
 };
 
 export type FeatureItem = {

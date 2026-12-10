@@ -14,14 +14,13 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import TrackedWhatsAppLink from "@/components/TrackedWhatsAppLink";
+import { doctorBookingMessage, socialProfileUrl, whatsappHref } from "@/lib/contact";
 
 type DoctorsSectionProps = {
   title: string;
   description: string;
   doctors: DoctorItem[];
   phone: string;
-  instagramUrl: string;
-  facebookUrl: string;
 };
 
 export default function DoctorsSection({
@@ -29,8 +28,6 @@ export default function DoctorsSection({
   description,
   doctors,
   phone,
-  instagramUrl,
-  facebookUrl,
 }: DoctorsSectionProps) {
   const [mainApi, setMainApi] = useState<CarouselApi | null>(null);
   const [current, setCurrent] = useState(0);
@@ -70,8 +67,9 @@ export default function DoctorsSection({
           <CarouselContent>
               {doctors.map((doctor, index) => {
                 const doctorName = doctor.name ?? "Doctor";
-                const whatsappMessage = encodeURIComponent(`Book appointment with ${doctorName}`);
-                const whatsappLink = `https://api.whatsapp.com/send?phone=${phone}&text=${whatsappMessage}`;
+                const whatsappLink = whatsappHref(phone, doctorBookingMessage(doctorName));
+                const instagram = socialProfileUrl(doctor.instagram);
+                const facebook = socialProfileUrl(doctor.facebook);
 
                 return (
               <CarouselItem className="basis-full px-3 md:basis-1/2 xl:basis-1/3" key={`${doctorName}-${index}`}>
@@ -100,12 +98,16 @@ export default function DoctorsSection({
                     </div>
                     <div className="mt-5 flex items-center justify-between border-t border-[#EEEDE6] pt-4 text-[#6C7A65]">
                       <div className="flex items-center gap-3">
-                        <a href={doctor.instagram ?? instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram">
-                          <Instagram className="h-4 w-4 text-[#5E6F4C]" />
-                        </a>
-                        <a href={doctor.facebook ?? facebookUrl} target="_blank" rel="noreferrer" aria-label="Facebook">
-                          <Facebook className="h-4 w-4 text-[#5E6F4C]" />
-                        </a>
+                        {instagram && (
+                          <a href={instagram} target="_blank" rel="noreferrer" aria-label={`${doctorName} on Instagram`}>
+                            <Instagram className="h-4 w-4 text-[#5E6F4C]" />
+                          </a>
+                        )}
+                        {facebook && (
+                          <a href={facebook} target="_blank" rel="noreferrer" aria-label={`${doctorName} on Facebook`}>
+                            <Facebook className="h-4 w-4 text-[#5E6F4C]" />
+                          </a>
+                        )}
                       </div>
                       <span className="text-xs text-[#5E6F4C]">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
                     </div>

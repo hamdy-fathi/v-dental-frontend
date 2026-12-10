@@ -3,6 +3,7 @@
 import { ArrowUp, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { reportCallConversion } from "@/lib/gtag";
+import { telHref, whatsappHref } from "@/lib/contact";
 import TrackedWhatsAppLink from "@/components/TrackedWhatsAppLink";
 
 type FloatingActionsProps = {
@@ -10,6 +11,8 @@ type FloatingActionsProps = {
 };
 
 export default function FloatingActions({ phone }: FloatingActionsProps) {
+  const tel = telHref(phone);
+
   return (
     <>
       <Button
@@ -23,10 +26,10 @@ export default function FloatingActions({ phone }: FloatingActionsProps) {
 
       <Button asChild className="fixed bottom-20 left-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#5E6F4C] text-white shadow-lg hover:bg-[#5E6F4C]/80">
         <a
-          href={`tel:+${phone}`}
+          href={tel}
           aria-label="Call V Dental"
           onClick={(event) => {
-            reportCallConversion(`tel:+${phone}`);
+            reportCallConversion(tel);
             event.preventDefault();
           }}
         >
@@ -35,7 +38,7 @@ export default function FloatingActions({ phone }: FloatingActionsProps) {
       </Button>
 
       <TrackedWhatsAppLink
-        href={`https://api.whatsapp.com/send?phone=${phone}`}
+        href={whatsappHref(phone)}
         className="whatsapp-fixed"
         aria-label="WhatsApp"
       >

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import TransitionLink from "@/components/TransitionLink";
 import { gsap } from "gsap";
+import { normalizeLanguage, withLanguage } from "@/lib/i18n";
+import { t } from "@/lib/translations";
 
 type ServicesSectionProps = {
   mainHeadline: string;
@@ -22,8 +24,8 @@ export default function ServicesSection({
 }: ServicesSectionProps) {
   const [split, setSplit] = useState(50);
   const searchParams = useSearchParams();
-  const language = searchParams?.get("lang");
-  const beforeAfterHref = language ? `/before-after?lang=${language}` : "/before-after";
+  const language = normalizeLanguage(searchParams?.get("lang"));
+  const beforeAfterHref = withLanguage("/before-after", language);
 
   useEffect(() => {
     const tweenState = { value: 20 };
@@ -51,7 +53,7 @@ export default function ServicesSection({
         <div className="mt-10 p-0 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {servicesImages.map((img, index) => (
             <div key={`${img}-${index}`} className="rounded-2xl bg-white p-4 shadow-sm">
-              <img className="h-40 w-full rounded-xl object-cover" src={img ?? ""} alt="v-Dental Clinic" />
+              <img className="h-40 w-full rounded-xl object-cover" src={img ?? ""} alt={`${language === "ar" ? "علاج أسنان في V Dental Clinics" : "Dental treatment at V Dental Clinics"} (${index + 1})`} />
             </div>
           ))}
         </div>
@@ -62,11 +64,11 @@ export default function ServicesSection({
           className="mx-auto max-w-lg overflow-hidden rounded-3xl border border-[#5f724f] bg-[#5f724f] shadow-lg"
         >
           <div className="relative h-[220px] w-full overflow-hidden rounded-3xl sm:h-[280px]">
-            <img className="absolute inset-0 h-full w-full object-cover" src={beforeImage} alt="Before" />
+            <img className="absolute inset-0 h-full w-full object-cover" src={beforeImage} alt={language === "ar" ? "الابتسامة قبل العلاج في V Dental Clinics" : "Smile before treatment at V Dental Clinics"} />
             <img
               className="absolute inset-0 h-full w-full object-cover"
               src={afterImage}
-              alt="After"
+              alt={language === "ar" ? "الابتسامة بعد العلاج في V Dental Clinics" : "Smile after treatment at V Dental Clinics"}
               style={{ clipPath: `inset(0 0 0 ${split}%)` }}
             />
             <span className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#2F3C2B]">
@@ -98,7 +100,7 @@ export default function ServicesSection({
             className="rounded-full border border-[#5f724f] px-5 py-2 text-sm font-semibold uppercase tracking-[0.15em] text-[#5f724f] transition-colors hover:bg-[#5f724f] hover:text-white"
             data-translate="before_after.view_gallery"
           >
-            <span data-translate="before_after.view_gallery">View Before & After</span>
+            <span data-translate="before_after.view_gallery">{t(language, "before_after.view_gallery")}</span>
           </TransitionLink>
         </div>
       </div>

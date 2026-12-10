@@ -5,6 +5,9 @@ import { gsap } from "gsap";
 import type { AvailableDoctor } from "./types";
 import { Button } from "@/components/ui/button";
 import TrackedWhatsAppLink from "@/components/TrackedWhatsAppLink";
+import type { Language } from "@/lib/unified-data";
+import { HOME_H1 } from "@/lib/seo";
+import { t } from "@/lib/translations";
 
 type HeroSectionProps = {
   heroHeadline: string;
@@ -17,6 +20,7 @@ type HeroSectionProps = {
   additionalClinicImages: string[];
   availableDoctor?: AvailableDoctor | null;
   availableDoctorImage: string;
+  language: Language;
 };
 
 export default function HeroSection({
@@ -30,16 +34,18 @@ export default function HeroSection({
   additionalClinicImages,
   availableDoctor,
   availableDoctorImage,
+  language,
 }: HeroSectionProps) {
   const heroHasSmile = heroHeadline.includes("Smile");
   const heroParts = heroHasSmile ? heroHeadline.split("Smile") : [heroHeadline];
-  const headlineRef = useRef<HTMLHeadingElement | null>(null);
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
+  const headlineRef = useRef<HTMLParagraphElement | null>(null);
   const subHeadlineRef = useRef<HTMLParagraphElement | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const targets = [headlineRef.current, subHeadlineRef.current, actionsRef.current].filter(Boolean);
+    const targets = [titleRef.current, headlineRef.current, subHeadlineRef.current, actionsRef.current].filter(Boolean);
     if (targets.length) {
       gsap.fromTo(
         targets,
@@ -78,7 +84,14 @@ export default function HeroSection({
       <div className="container relative z-10">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div className="text-center md:text-left">
-            <h1 ref={headlineRef} className="text-4xl font-semibold leading-tight text-[#2F3C2B] sm:text-5xl">
+            {/* The H1 carries the location keywords; the CMS slogan stays the large visual headline. */}
+            <h1
+              ref={titleRef}
+              className={`text-sm font-semibold text-[#5E6F4C] ${language === "ar" ? "" : "uppercase tracking-[0.2em]"}`}
+            >
+              {HOME_H1[language]}
+            </h1>
+            <p ref={headlineRef} className="mt-4 text-4xl font-semibold leading-tight text-[#2F3C2B] sm:text-5xl">
               {heroHasSmile ? (
                 <>
                   {heroParts[0]}
@@ -96,7 +109,7 @@ export default function HeroSection({
               ) : (
                 heroHeadline
               )}
-            </h1>
+            </p>
             <p ref={subHeadlineRef} className="mt-6 text-lg text-[#6C7A65]">
               {heroSubHeadline}
             </p>
@@ -112,7 +125,7 @@ export default function HeroSection({
                       data-translate="doctors.talk_to_over_count"
                       data-count={doctorCountText}
                     >
-                      Talk to over {doctorCountText} doctor
+                      {t(language, "doctors.talk_to_over")} <strong>{doctorCountText}</strong> {t(language, "doctors.doctor")}
                     </div>
                   </div>
                 </div>
@@ -129,7 +142,7 @@ export default function HeroSection({
           </div>
           <div className="relative">
             <div ref={parallaxRef} className="relative mx-auto max-w-lg">
-              <img className="w-full rounded-[32px] object-cover" src={mainClinicImage} alt="v-Dental Clinic" />
+              <img className="w-full rounded-[32px] object-cover" src={mainClinicImage} alt={HOME_H1[language]} />
               {additionalClinicImages.slice(0, 0).map((img, index) => {
                 const positions = [
                   "left-0 top-10",
@@ -141,7 +154,7 @@ export default function HeroSection({
                     key={`${img}-${index}`}
                     className={`absolute ${positions[index]} hidden md:block hero-float hero-float--${index + 1}`}
                   >
-                    <img className="h-20 w-20 rounded-full object-cover shadow-lg" src={img ?? ""} alt="v-Dental Clinic" />
+                    <img className="h-20 w-20 rounded-full object-cover shadow-lg" src={img ?? ""} alt={language === "ar" ? "أطباء V Dental Clinics" : "V Dental Clinics dentists"} />
                   </div>
                 );
               })}

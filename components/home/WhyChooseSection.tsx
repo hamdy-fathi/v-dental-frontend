@@ -62,7 +62,7 @@ export default function WhyChooseSection({
                           <img
                             className="h-20 w-20 rounded-xl object-contain"
                             src={resolveImageUrl(feature.image)}
-                            alt="v-Dental Clinic"
+                            alt={feature.title ?? "V Dental Clinics"}
                             width="200"
                             height="200"
                           />
@@ -78,22 +78,22 @@ export default function WhyChooseSection({
             <div className="grid gap-5">
               <div className="grid gap-5 grid-cols-2">
                 <div className="overflow-hidden rounded-[28px] shadow-lg">
-                  <img className="h-full w-full object-cover" src={rightSectionImage1} alt="v-Dental Clinic" />
+                  <img className="h-full w-full object-cover" src={rightSectionImage1} alt="Inside V Dental Clinics (1)" />
                 </div>
                 <div className="overflow-hidden rounded-[28px] shadow-lg">
-                  <img className="h-full w-full object-cover" src={rightSectionImage2} alt="v-Dental Clinic" />
+                  <img className="h-full w-full object-cover" src={rightSectionImage2} alt="Inside V Dental Clinics (2)" />
                 </div>
               </div>
               <div className="grid gap-5 grid-cols-2">
                 <div className="overflow-hidden rounded-[28px] shadow-lg">
-                  <img className="h-full w-full object-cover" src={rightSectionImage3} alt="v-Dental Clinic" />
+                  <img className="h-full w-full object-cover" src={rightSectionImage3} alt="Inside V Dental Clinics (3)" />
                 </div>
                 <div className="overflow-hidden rounded-[28px] shadow-lg">
-                  <img className="h-full w-full object-cover" src={rightSectionImage4} alt="v-Dental Clinic" />
+                  <img className="h-full w-full object-cover" src={rightSectionImage4} alt="Inside V Dental Clinics (4)" />
                 </div>
               </div>
             </div>
-            <img className="absolute -left-10 -top-6 hidden w-28 md:block" src="/images/bg-circle.svg" alt="v-Dental Clinic" />
+            <img className="absolute -left-10 -top-6 hidden w-28 md:block" src="/images/bg-circle.svg" alt="" />
           </div>
         </div>
       </div>

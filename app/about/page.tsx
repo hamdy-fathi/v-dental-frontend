@@ -1,6 +1,13 @@
 import { AboutSection, AboutServicesSection, FloatingActions, HomeFooter, HomeHeader, WhyChooseSection } from "@/components/home";
+import type { Metadata } from "next";
 import LanguageClientInit from "@/components/LanguageClientInit";
-import { apiImageUrl, fetchUnifiedData, type Language, type UnifiedData } from "@/lib/unified-data";
+import JsonLd from "@/components/JsonLd";
+import { whatsappHref } from "@/lib/contact";
+import { normalizeLanguage } from "@/lib/i18n";
+import { CRUMB_LABELS, breadcrumbSchema } from "@/lib/schema";
+import { PAGE_SEO, buildPageMetadata } from "@/lib/seo";
+import { t } from "@/lib/translations";
+import { apiImageUrl, fetchUnifiedData, type UnifiedData } from "@/lib/unified-data";
 import type { FeatureItem } from "@/components/home/types";
 
 export const revalidate = 300;
@@ -9,8 +16,9 @@ type AboutPageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
 
-function normalizeLanguage(value?: string): Language {
-  return value === "ar" ? "ar" : "en";
+export async function generateMetadata({ searchParams }: AboutPageProps): Promise<Metadata> {
+  const language = normalizeLanguage((await searchParams)?.lang);
+  return buildPageMetadata({ path: "/about", lang: language, ...PAGE_SEO.about[language] });
 }
 
 export default async function AboutPage({ searchParams }: AboutPageProps) {
@@ -60,7 +68,7 @@ export default async function AboutPage({ searchParams }: AboutPageProps) {
   const storeDescription =
     generalSettings?.content?.store_description ??
     "Redefining dental care with precision, comfort, and lasting results.";
-  const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text&context=AffMX3rNCA1vEu-H-lm7x_A9zM4lbftdB9t0FPI_jQqeYxvxY8z5bMf3ICMptUcZ1UPEJVwB6hFCKdwajA9SRQ0tnbvcVtWtZHZPXn6zVchyUtJkzKDQ7Y6_OAdolwevONVHydwkGheqlH92hYSgkwg2wQ&source&app=facebook`;
+  const whatsappUrl = whatsappHref(phone);
 
   const mainClinicImage = apiImageUrl(sectionTwo?.main_clinic_image) ?? "/assets/images/2/5.jpeg";
   const doctorImage = apiImageUrl(sectionFive?.doctor_image) ?? "/assets/images/200/dr seif.png";
@@ -102,6 +110,15 @@ export default async function AboutPage({ searchParams }: AboutPageProps) {
   return (
     <div className="page-wraper">
       <LanguageClientInit language={language} />
+      <JsonLd
+        data={breadcrumbSchema(
+          [
+            { name: CRUMB_LABELS[language].home, path: "/" },
+            { name: CRUMB_LABELS[language].about, path: "/about" },
+          ],
+          language,
+        )}
+      />
       <HomeHeader
         phone={phone}
         email={email}
@@ -114,13 +131,13 @@ export default async function AboutPage({ searchParams }: AboutPageProps) {
         <section className="bg-[#5f724f] py-14">
           <div className="container text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white" data-translate="about.hero.tag">
-              About
+              {t(language, "about.hero.tag")}
             </p>
             <h1 className="mt-4 text-3xl font-semibold text-white sm:text-4xl" data-translate="about.hero.title">
-              About V Dental Clinics
+              {t(language, "about.hero.title")}
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base text-white" data-translate="about.hero.subtitle">
-              Experience modern dentistry focused on precision, comfort, and long-lasting results.
+              {t(language, "about.hero.subtitle")}
             </p>
           </div>
         </section>

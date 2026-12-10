@@ -6,13 +6,21 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.about": "About",
     "nav.before_after": "Before & After",
     "nav.blogs": "Blogs",
+    "nav.services": "Services",
+    "nav.our_services": "Our services",
+    "nav.all_services": "All services",
+    "nav.quick_links": "Quick links",
+    "footer.quick_links": "Quick links",
+    "footer.services": "Services",
+    "footer.branches": "Branches",
+    "footer.social": "Social",
     "button.call_now": "Call Now",
     "button.appointment": "Appointment",
     "button.book_appointment": "Book appointment",
     "doctors.available": "Available Doctors",
     "doctors.select": "Select Doctor",
     "doctors.talk_to_over": "Talk to over",
-    "doctors.doctor": "doctor",
+    "doctors.doctor": "doctors",
     "doctors.talk_to_over_count": "",
     "branch.working_hours": "Working Hours:",
     "branch.office_address": "Clinic Address:",
@@ -21,7 +29,7 @@ const translations: Record<Language, Record<string, string>> = {
     "section.about_services": "About Services",
     "section.about_services.blog_text": "To learn more about dental services and treatment options, please visit our blog.",
     "section.about_services.visit_blog": "Visit Blog",
-    "section.patient_testimonials": "What our patient say about us",
+    "section.patient_testimonials": "What our patients say about us",
     "before_after.hero.tag": "Before & After",
     "before_after.hero.title": "Before & After Gallery",
     "before_after.hero.subtitle": "Real transformations from our patients. See the difference our care makes.",
@@ -53,6 +61,14 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.about": "من نحن",
     "nav.before_after": "قبل وبعد ",
     "nav.blogs": "المدونة",
+    "nav.services": "الخدمات",
+    "nav.our_services": "خدماتنا",
+    "nav.all_services": "كل الخدمات",
+    "nav.quick_links": "روابط سريعة",
+    "footer.quick_links": "روابط سريعة",
+    "footer.services": "الخدمات",
+    "footer.branches": "الفروع",
+    "footer.social": "تابعنا",
     "button.call_now": "اتصل الآن",
     "button.appointment": "حجز موعد",
     "button.book_appointment": "احجز موعد",
@@ -96,6 +112,11 @@ const translations: Record<Language, Record<string, string>> = {
     "about.hero.subtitle": "اختبر طب الأسنان الحديث المبني على الدقة والراحة والنتائج طويلة الأمد."
   },
 };
+
+/** Translated UI string; falls back to English, then to the key. Safe on the server. */
+export function t(lang: Language, key: string) {
+  return translations[lang]?.[key] || translations.en[key] || key;
+}
 
 export function applyStaticTranslations(lang: Language) {
   if (typeof document === "undefined") return;

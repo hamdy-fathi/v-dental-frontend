@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next";
+import { blogCategoryPath, blogPath } from "@/lib/blog-slugs";
+import { BRANCHES } from "@/lib/branches";
+import { languageAlternates, localizedUrl } from "@/lib/seo";
 
 export const revalidate = 3600; // Revalidate every hour
-
-const BASE_URL = "https://www.vdentaleg.com";
 
 const BLOG_API_URL = "https://www.vdentaleg.com/api/v1/blog/front";
 const CATEGORY_API_URL = "https://www.vdentaleg.com/api/v1/category/parent";
@@ -12,12 +13,14 @@ type BlogItem = {
   slug?: string;
   updatedAt?: string;
   createdAt?: string;
+  content?: Array<{ language_id?: number }>;
 };
 
 type CategoryItem = {
   id?: number;
   slug?: string;
   categoryType?: string;
+  blogCount?: number;
 };
 
 async function fetchAllBlogs(): Promise<BlogItem[]> {
@@ -33,7 +36,7 @@ async function fetchAllBlogs(): Promise<BlogItem[]> {
           filters: { isPublished: true },
         },
       }),
-      next: { revalidate: 3600 }, // Revalidate every hour
+      next: { revalidate: 3600 },
     });
 
     if (!response.ok) {
@@ -42,7 +45,7 @@ async function fetchAllBlogs(): Promise<BlogItem[]> {
 
     const payload = await response.json();
     return payload?.data?.data ?? [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -51,7 +54,7 @@ async function fetchAllCategories(): Promise<CategoryItem[]> {
   try {
     const response = await fetch(CATEGORY_API_URL, {
       headers: { "Content-Type": "application/json" },
-      next: { revalidate: 3600 }, // Revalidate every hour
+      next: { revalidate: 3600 },
     });
 
     if (!response.ok) {
@@ -60,152 +63,69 @@ async function fetchAllCategories(): Promise<CategoryItem[]> {
 
     const payload = await response.json();
     return payload?.data?.data ?? [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Always return at least the static routes, even if API calls fail
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: BASE_URL,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1,
-    },
-    {
-      url: `${BASE_URL}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/before-after`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/blogs`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-  ];
-
-  // Fetch blogs and categories with error handling
-  let blogs: BlogItem[] = [];
-  let categories: CategoryItem[] = [];
-
-  try {
-    [blogs, categories] = await Promise.all([fetchAllBlogs(), fetchAllCategories()]);
-  } catch (error) {
-    // If API calls fail, continue with empty arrays
-    console.error("Error fetching sitemap data:", error);
-    blogs = [];
-    categories = [];
-  }
-
-  const blogRoutes: MetadataRoute.Sitemap =
-    blogs
-      ?.filter((blog) => blog?.slug && typeof blog.slug === "string")
-      .map((blog) => {
-        let lastModified = new Date();
-        try {
-          if (blog.updatedAt) {
-            lastModified = new Date(blog.updatedAt);
-          } else if (blog.createdAt) {
-            lastModified = new Date(blog.createdAt);
-          }
-        } catch (error) {
-          // Use current date if date parsing fails
-          lastModified = new Date();
-        }
-
-        return {
-          url: `${BASE_URL}/blogs/${blog.slug}`,
-          lastModified,
-          changeFrequency: "weekly" as const,
-          priority: 0.7,
-        };
-      }) ?? [];
-
-  const categoryRoutes: MetadataRoute.Sitemap =
-    categories
-      ?.filter((category) => category?.slug && typeof category.slug === "string" && category.categoryType === "blog")
-      .map((category) => ({
-        url: `${BASE_URL}/blogs/category/${category.slug}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly" as const,
-        priority: 0.6,
-      })) ?? [];
-
-  // Add language variants for main pages
-  const languageVariants: MetadataRoute.Sitemap = [
-    {
-      url: `${BASE_URL}?lang=en`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.9,
-    },
-    {
-      url: `${BASE_URL}?lang=ar`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.9,
-    },
-    {
-      url: `${BASE_URL}/about?lang=en`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/about?lang=ar`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/before-after?lang=en`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/before-after?lang=ar`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/blogs?lang=en`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/blogs?lang=ar`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.8,
-    },
-  ];
-
-  // Combine all routes and ensure we always return valid data
-  const allRoutes = [...staticRoutes, ...blogRoutes, ...categoryRoutes, ...languageVariants];
-
-  // Validate URLs to ensure they're valid
-  const validRoutes = allRoutes.filter((route) => {
-    try {
-      new URL(route.url);
-      return true;
-    } catch {
-      return false;
-    }
-  });
-
-  return validRoutes;
+function parseDate(value?: string) {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
+/**
+ * One entry per language (English on the plain path, Arabic on ?lang=ar), each listing the
+ * other as an hreflang alternate. `path` must already be percent-encoded.
+ */
+function localizedEntries(
+  path: string,
+  options: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">,
+  languages: Array<"en" | "ar"> = ["en", "ar"],
+): MetadataRoute.Sitemap {
+  return languages.map((lang) => ({
+    url: localizedUrl(path, lang),
+    alternates: { languages: languageAlternates(path) },
+    ...options,
+  }));
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [blogs, categories] = await Promise.all([fetchAllBlogs(), fetchAllCategories()]);
+
+  const staticRoutes = [
+    ...localizedEntries("/", { changeFrequency: "daily", priority: 1 }),
+    ...localizedEntries("/about", { changeFrequency: "monthly", priority: 0.8 }),
+    ...localizedEntries("/before-after", { changeFrequency: "weekly", priority: 0.8 }),
+    ...localizedEntries("/blogs", { changeFrequency: "daily", priority: 0.9 }),
+    ...localizedEntries("/services", { changeFrequency: "monthly", priority: 0.9 }),
+    ...BRANCHES.flatMap((branch) => localizedEntries(branch.path, { changeFrequency: "monthly", priority: 0.9 })),
+  ];
+
+  const blogRoutes = blogs
+    .filter((blog) => typeof blog.slug === "string" && blog.slug.trim())
+    .flatMap((blog) => {
+      const hasArabic = blog.content?.some((item) => item.language_id === 2) ?? false;
+      return localizedEntries(
+        blogPath(blog.slug as string),
+        {
+          lastModified: parseDate(blog.updatedAt) ?? parseDate(blog.createdAt),
+          changeFrequency: "weekly",
+          priority: 0.7,
+        },
+        hasArabic ? ["en", "ar"] : ["en"],
+      );
+    });
+
+  // Empty categories are noindex (see the category page), so leave them out.
+  const categoryRoutes = categories
+    .filter(
+      (category) =>
+        category.categoryType === "blog" && typeof category.slug === "string" && category.slug.trim() && (category.blogCount ?? 0) > 0,
+    )
+    .flatMap((category) =>
+      localizedEntries(blogCategoryPath(category.slug as string), { changeFrequency: "weekly", priority: 0.6 }),
+    );
+
+  return [...staticRoutes, ...blogRoutes, ...categoryRoutes];
+}

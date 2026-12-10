@@ -1,9 +1,16 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { FloatingActions, HomeFooter, HomeHeader } from "@/components/home";
+import JsonLd from "@/components/JsonLd";
 import LanguageClientInit from "@/components/LanguageClientInit";
 import TransitionLink from "@/components/TransitionLink";
 import TrackedWhatsAppLink from "@/components/TrackedWhatsAppLink";
-import { fetchUnifiedData, type Language } from "@/lib/unified-data";
+import { blogCategoryPath, blogPath } from "@/lib/blog-slugs";
+import { whatsappHref } from "@/lib/contact";
+import { languageIdFor, normalizeLanguage, withLanguage } from "@/lib/i18n";
+import { CRUMB_LABELS, breadcrumbSchema } from "@/lib/schema";
+import { PAGE_SEO, buildPageMetadata } from "@/lib/seo";
+import { t } from "@/lib/translations";
+import { fetchUnifiedData } from "@/lib/unified-data";
 
 const BLOG_API_URL = "https://www.vdentaleg.com/api/v1/blog/front";
 const CATEGORY_API_URL = "https://www.vdentaleg.com/api/v1/category/parent";
@@ -117,17 +124,9 @@ type BlogsPageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
 
-function normalizeLanguage(value?: string): Language {
-  return value === "ar" ? "ar" : "en";
-}
-
-function languageIdFor(lang: Language) {
-  return lang === "ar" ? 2 : 1;
-}
-
-function withLanguage(href: string, lang: Language) {
-  const separator = href.includes("?") ? "&" : "?";
-  return `${href}${separator}lang=${lang}`;
+export async function generateMetadata({ searchParams }: BlogsPageProps): Promise<Metadata> {
+  const language = normalizeLanguage((await searchParams)?.lang);
+  return buildPageMetadata({ path: "/blogs", lang: language, ...PAGE_SEO.blogs[language] });
 }
 
 export default async function BlogsPage({ searchParams }: BlogsPageProps) {
@@ -160,7 +159,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
   const storeDescription =
     generalSettings?.content?.store_description ??
     "Redefining dental care with precision, comfort, and lasting results.";
-  const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text&context=AffMX3rNCA1vEu-H-lm7x_A9zM4lbftdB9t0FPI_jQqeYxvxY8z5bMf3ICMptUcZ1UPEJVwB6hFCKdwajA9SRQ0tnbvcVtWtZHZPXn6zVchyUtJkzKDQ7Y6_OAdolwevONVHydwkGheqlH92hYSgkwg2wQ&source&app=facebook`;
+  const whatsappUrl = whatsappHref(phone);
 
   const categoryChips = categories
     .filter((category) => category.categoryType === "blog")
@@ -177,6 +176,15 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
   return (
     <div className="page-wraper bg-white">
       <LanguageClientInit language={language} />
+      <JsonLd
+        data={breadcrumbSchema(
+          [
+            { name: CRUMB_LABELS[language].home, path: "/" },
+            { name: CRUMB_LABELS[language].blog, path: "/blogs" },
+          ],
+          language,
+        )}
+      />
       <HomeHeader
         phone={phone}
         email={email}
@@ -190,13 +198,13 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
           <div className="container">
             <div className="mx-auto max-w-3xl text-center">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white" data-translate="blogs.hero.tag">
-                Blogs
+                {t(language, "blogs.hero.tag")}
               </p>
               <h1 className="mt-3 text-3xl font-semibold text-white sm:text-4xl" data-translate="blogs.hero.title">
-                Latest insights from V Dental Clinics
+                {t(language, "blogs.hero.title")}
               </h1>
               <p className="mt-4 text-base text-white" data-translate="blogs.hero.subtitle">
-                Explore new treatments, oral health tips, and technology updates from our specialists.
+                {t(language, "blogs.hero.subtitle")}
               </p>
             </div>
           </div>
@@ -208,7 +216,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
               <div className="grid gap-8 md:grid-cols-2">
                 {blogs.length === 0 ? (
                   <div className="rounded-2xl border border-[#E5E7E0] bg-white p-6 text-center text-[#6C7A65] md:col-span-2">
-                    <span data-translate="blogs.empty">No blogs are available right now. Please check back soon.</span>
+                    <span data-translate="blogs.empty">{t(language, "blogs.empty")}</span>
                   </div>
                 ) : (
                   blogs.map((blog) => {
@@ -225,7 +233,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                     const blogCategories =
                       blog.categories?.map((category) => selectByLanguage(category.content, languageId)?.name).filter(Boolean) ?? [];
 
-                    const href = blog.slug ? withLanguage(`/blogs/${blog.slug}`, language) : withLanguage("/blogs", language);
+                    const href = withLanguage(blog.slug ? blogPath(blog.slug) : "/blogs", language);
 
                     return (
                       <TransitionLink
@@ -267,18 +275,18 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
               <aside className="space-y-6 rounded-3xl border border-[#E5E7E0] bg-[#F6F4E5] p-6">
                 <div>
                   <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#5f724f]" data-translate="blogs.categories">
-                    Categories
+                    {t(language, "blogs.categories")}
                   </h3>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {categoryChips.length === 0 ? (
                       <span className="text-sm text-[#6C7A65]" data-translate="blogs.categories.empty">
-                        No categories available.
+                        {t(language, "blogs.categories.empty")}
                       </span>
                     ) : (
                       categoryChips.map((category) => (
                         <TransitionLink
                           key={category.id}
-                          href={category.slug ? withLanguage(`/blogs/category/${category.slug}`, language) : withLanguage("/blogs", language)}
+                          href={withLanguage(category.slug ? blogCategoryPath(category.slug) : "/blogs", language)}
                           className="inline-flex items-center gap-2 rounded-full border border-[#E5E7E0] bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-[#6C7A65] transition-colors hover:border-[#5f724f] hover:text-[#5f724f]"
                         >
                           {category.name}
@@ -293,16 +301,16 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
 
                 <div className="rounded-2xl bg-white p-4 text-sm text-[#6C7A65]">
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f724f]" data-translate="blogs.sidebar.title">
-                    Need an appointment?
+                    {t(language, "blogs.sidebar.title")}
                   </p>
                   <p className="mt-3" data-translate="blogs.sidebar.text">
-                    Talk to our dental team and book your next visit today.
+                    {t(language, "blogs.sidebar.text")}
                   </p>
                   <TrackedWhatsAppLink
                     href={whatsappUrl}
                     className="mt-4 inline-flex items-center justify-center rounded-full bg-[#5f724f] px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white"
                   >
-                    <span data-translate="blogs.sidebar.cta">Book on WhatsApp</span>
+                    <span data-translate="blogs.sidebar.cta">{t(language, "blogs.sidebar.cta")}</span>
                   </TrackedWhatsAppLink>
                 </div>
               </aside>

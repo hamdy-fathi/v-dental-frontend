@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Cairo, Poppins } from "next/font/google";
+import { headers } from "next/headers";
 import Script from "next/script";
 import { ViewTransitions } from "next-view-transitions";
 
 import { GOOGLE_ADS_CONVERSION } from "@/lib/gtag-conversions";
+import { LANGUAGE_HEADER, normalizeLanguage } from "@/lib/i18n";
+import { DEFAULT_OG_IMAGE, PAGE_SEO, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -19,13 +22,12 @@ const cairo = Cairo({
   variable: "--font-cairo",
 });
 
+// Site-wide defaults only. Each page sets its own title, description, canonical and hreflang
+// (see lib/seo.ts); a canonical here would be inherited by every page.
 export const metadata: Metadata = {
-  title: {
-    default: "V Dental Clinics",
-    template: "%s | V Dental Clinics",
-  },
-  description:
-    "V Dental Clinic provides comprehensive dental care services including preventive dentistry, cosmetic treatments, dental implants, and emergency care. Book your appointment today for professional dental services with experienced dentists committed to your oral health and beautiful smile.",
+  title: PAGE_SEO.home.en.title,
+  description: PAGE_SEO.home.en.description,
+  applicationName: SITE_NAME,
   keywords: [
     "V Dental Clinic",
     "dentist",
@@ -42,19 +44,16 @@ export const metadata: Metadata = {
     "emergency dentist",
     "preventive dental care",
   ],
-  metadataBase: new URL("https://www.vdentaleg.com"),
-  alternates: {
-    canonical: "/",
-  },
+  metadataBase: new URL(SITE_URL),
   robots: {
     index: true,
     follow: true,
   },
+  // Google Search Console "HTML tag" verification: set GOOGLE_SITE_VERIFICATION to the tag's content value.
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   openGraph: {
-    title: "V Dental Clinic - Professional Dental Care Services",
-    description:
-      "Experience exceptional dental care at V Dental Clinic. We offer comprehensive dental services including cleanings, cosmetic dentistry, implants, and emergency care. Schedule your appointment today for quality dental treatment.",
-    images: ["https://www.vdentaleg.com/images/v-dental-clinic-social.jpg"],
+    siteName: SITE_NAME,
+    images: [DEFAULT_OG_IMAGE],
     type: "website",
   },
   icons: {
@@ -62,9 +61,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Set by proxy.ts from ?lang=, so crawlers get the right lang/dir without running JS.
+  const language = normalizeLanguage((await headers()).get(LANGUAGE_HEADER));
+
   return (
-    <html lang="en" data-theme-color="skin-2" className={`${poppins.variable} ${cairo.variable}`}>
+    <html
+      lang={language}
+      dir={language === "ar" ? "rtl" : "ltr"}
+      data-theme-color="skin-2"
+      className={`${poppins.variable} ${cairo.variable}`}
+    >
       <head>
         <Script src="https://www.googletagmanager.com/gtag/js?id=AW-11483906478" strategy="afterInteractive" />
         <Script id="google-ads-gtag-init" strategy="afterInteractive">

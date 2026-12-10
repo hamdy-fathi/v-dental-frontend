@@ -1,5 +1,11 @@
-import { apiImageUrl, fetchUnifiedData, type Language, type UnifiedData } from "@/lib/unified-data";
+import type { Metadata } from "next";
+import { apiImageUrl, fetchUnifiedData, type UnifiedData } from "@/lib/unified-data";
 import LanguageClientInit from "@/components/LanguageClientInit";
+import JsonLd from "@/components/JsonLd";
+import { socialProfileUrl, whatsappHref } from "@/lib/contact";
+import { normalizeLanguage } from "@/lib/i18n";
+import { homeSchema } from "@/lib/schema";
+import { PAGE_SEO, buildPageMetadata } from "@/lib/seo";
 import {
   AboutSection,
   AboutServicesSection,
@@ -21,8 +27,9 @@ type HomePageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
 
-function normalizeLanguage(value?: string): Language {
-  return value === "ar" ? "ar" : "en";
+export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
+  const language = normalizeLanguage((await searchParams)?.lang);
+  return buildPageMetadata({ path: "/", lang: language, ...PAGE_SEO.home[language] });
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
@@ -117,7 +124,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     generalSettings?.content?.store_description ??
     "Redefining dental care with precision, comfort, and lasting results.";
 
-  const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text&context=AffMX3rNCA1vEu-H-lm7x_A9zM4lbftdB9t0FPI_jQqeYxvxY8z5bMf3ICMptUcZ1UPEJVwB6hFCKdwajA9SRQ0tnbvcVtWtZHZPXn6zVchyUtJkzKDQ7Y6_OAdolwevONVHydwkGheqlH92hYSgkwg2wQ&source&app=facebook`;
+  const whatsappUrl = whatsappHref(phone);
+  const sameAs = [instagramUrl, facebookUrl, tiktokUrl]
+    .map((url) => socialProfileUrl(url)?.split("?")[0])
+    .filter((url): url is string => Boolean(url));
 
   const heroHeadline = sectionOne?.main_headline ?? "We give a vibe to every Smile Quickly";
   const heroSubHeadline = sectionOne?.sub_headline ?? "Your Dental health is our main concern";
@@ -297,6 +307,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   return (
     <div className="page-wraper">
       <LanguageClientInit language={language} />
+      <JsonLd data={homeSchema({ phone, sameAs, lang: language })} />
       <HomeHeader
         phone={phone}
         email={email}
@@ -317,7 +328,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           additionalClinicImages={additionalClinicImages}
           availableDoctor={availableDoctor}
           availableDoctorImage={availableDoctorImage}
-                    />
+          language={language}
+        />
         <AboutSection
           mainHeadline={sectionTwo?.main_headline ?? "We Care About Your Dental Health"}
           description={
@@ -334,8 +346,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           }
           doctors={doctorsList}
           phone={phone}
-          instagramUrl={instagramUrl}
-          facebookUrl={facebookUrl}
         />
         <ServicesSection
           mainHeadline={sectionThree?.main_headline ?? "The Best Quality Service You Can Get"}
@@ -365,8 +375,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           doctorImage={doctorImage}
           experienceYears={experienceYears}
         />
-        <TestimonialsSection talkDoctorsImages={talkDoctorsImages} doctorCountText={doctorCountText} reviews={reviewsList} />
-        <BranchesSection branches={branchesList} />
+        <TestimonialsSection
+          talkDoctorsImages={talkDoctorsImages}
+          doctorCountText={doctorCountText}
+          reviews={reviewsList}
+          language={language}
+        />
+        <BranchesSection branches={branchesList} language={language} />
       </main>
       <HomeFooter storeDescription={storeDescription} instagramUrl={instagramUrl} facebookUrl={facebookUrl} tiktokUrl={tiktokUrl} />
       <FloatingActions phone={phone} />

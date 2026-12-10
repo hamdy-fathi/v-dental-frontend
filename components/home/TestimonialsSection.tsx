@@ -1,17 +1,21 @@
 import { Star } from "lucide-react";
 import type { ReviewItem } from "./types";
 import { resolveImageUrl } from "./utils";
+import type { Language } from "@/lib/unified-data";
+import { t } from "@/lib/translations";
 
 type TestimonialsSectionProps = {
   talkDoctorsImages: string[];
   doctorCountText: string;
   reviews: ReviewItem[];
+  language: Language;
 };
 
 export default function TestimonialsSection({
   talkDoctorsImages,
   doctorCountText,
   reviews,
+  language,
 }: TestimonialsSectionProps) {
   return (
     <section id="testimonials" className="bg-gradient-to-b from-[#5E6F4C] to-[#4E5E3F] py-16 text-white overflow-hidden">
@@ -19,7 +23,7 @@ export default function TestimonialsSection({
         <div className="flex flex-wrap items-end justify-center gap-6 text-center md:justify-between md:text-left">
           <div className="max-w-xl">
             <h2 className="text-3xl font-semibold" data-translate="section.patient_testimonials">
-              What our patient say about us
+              {t(language, "section.patient_testimonials")}
             </h2>
           </div>
           <div className="rounded-2xl bg-white/10 px-4 py-3">
@@ -29,14 +33,16 @@ export default function TestimonialsSection({
                   key={`${img}-${index}`}
                   className="h-9 w-9 rounded-full border border-white object-cover"
                   src={img ?? ""}
-                  alt="v-Dental Clinic"
+                  alt={language === "ar" ? "أطباء V Dental Clinics" : "V Dental Clinics dentists"}
                   width="36"
                   height="36"
                   style={{ marginLeft: index > 0 ? "-8px" : "0", zIndex: talkDoctorsImages.length - index }}
                 />
               ))}
             </div>
-            <div className="mt-2 text-sm">Talk to over {doctorCountText} doctor</div>
+            <div className="mt-2 text-sm">
+              {t(language, "doctors.talk_to_over")} {doctorCountText} {t(language, "doctors.doctor")}
+            </div>
           </div>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -45,7 +51,7 @@ export default function TestimonialsSection({
               <img
                 className="mb-4 h-12 w-12"
                 src={resolveImageUrl(review.image)}
-                alt="Testimonial"
+                alt=""
                 width="48"
                 height="48"
                 loading="lazy"
@@ -62,7 +68,7 @@ export default function TestimonialsSection({
                 <img
                   className="h-10 w-10 rounded-full object-cover"
                   src={resolveImageUrl(review.reviewer_image)}
-                  alt="Reviewer"
+                  alt={review.reviewer_name ?? ""}
                   width="40"
                   height="40"
                   loading="lazy"
