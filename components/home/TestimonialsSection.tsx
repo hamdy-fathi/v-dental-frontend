@@ -71,7 +71,11 @@ export default function TestimonialsSection({
               <img
                 className="mb-4 h-12 w-12"
                 {...optimizedImage(resolveImageUrl(review.image), "48px")}
-                alt=""
+                alt={
+                  language === "ar"
+                    ? `صورة من تقييم ${review.reviewer_name ?? "أحد المرضى"} – V Dental Clinics`
+                    : `Photo from ${review.reviewer_name ? `${review.reviewer_name}'s` : "a patient"} review – V Dental Clinics`
+                }
                 width="48"
                 height="48"
                 loading="lazy"

@@ -14,6 +14,9 @@ export function localizedUrl(path: string, lang: Language) {
   const url = new URL(path, SITE_URL);
   url.searchParams.delete("lang");
   if (lang === "ar") url.searchParams.set("lang", "ar");
+  // The English homepage is written without the trailing slash ("https://www.vdentaleg.com"), the
+  // form Next.js uses for the canonical tag, so the sitemap, hreflang and schema match it exactly.
+  if (url.pathname === "/" && !url.search && !url.hash) return SITE_URL;
   return url.toString();
 }
 

@@ -170,10 +170,11 @@ export default function HeroSection({
                 <TrackedWhatsAppLink href={whatsappUrl}>
                   <img
                     src="/svg/icon-arrow-up-right.svg"
-                    alt=""
+                    alt={
+                      language === "ar" ? "احجز عبر واتساب" : "Book on WhatsApp"
+                    }
                     width="24"
                     height="24"
-                    aria-hidden="true"
                   />
                 </TrackedWhatsAppLink>
               </Button>
