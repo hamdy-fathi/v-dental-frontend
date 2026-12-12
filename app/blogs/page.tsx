@@ -289,111 +289,97 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
         <section className="py-16">
           <div className="container">
             <div className="grid gap-10 lg:grid-cols-[1fr_280px] lg:items-start">
-              <div>
-                <div className="grid gap-8 md:grid-cols-2">
-                  {blogs.length === 0 ? (
-                    <div className="rounded-2xl border border-[#E5E7E0] bg-white p-6 text-center text-[#6C7A65] md:col-span-2">
-                      <span data-translate="blogs.empty">
-                        {t(language, "blogs.empty")}
-                      </span>
-                    </div>
-                  ) : (
-                    pageBlogs.map((blog) => {
-                      const content = selectByLanguage(
-                        blog.content,
-                        languageId,
-                      );
-                      const title = content?.title ?? "Untitled blog";
-                      const subtitle = content?.subTitle ?? "";
-                      const descriptionSource =
-                        content?.shortDescription ?? content?.description ?? "";
-                      const excerpt = truncate(
-                        stripHtml(descriptionSource),
-                        170,
-                      );
-                      const imageUrl =
-                        buildBlogImageUrl(blog.thumb) ??
-                        "/images/blog/grid/img1.webp";
-                      const author = blog.createdBy
-                        ? `${blog.createdBy.firstName ?? ""} ${blog.createdBy.lastName ?? ""}`.trim()
-                        : "V Dental Clinics";
-                      const dateLabel = formatDate(blog.createdAt);
-                      const blogCategories =
-                        blog.categories
-                          ?.map(
-                            (category) =>
-                              selectByLanguage(category.content, languageId)
-                                ?.name,
-                          )
-                          .filter(Boolean) ?? [];
+              <div className="grid gap-8 md:grid-cols-2">
+                {blogs.length === 0 ? (
+                  <div className="rounded-2xl border border-[#E5E7E0] bg-white p-6 text-center text-[#6C7A65] md:col-span-2">
+                    <span data-translate="blogs.empty">
+                      {t(language, "blogs.empty")}
+                    </span>
+                  </div>
+                ) : (
+                  pageBlogs.map((blog) => {
+                    const content = selectByLanguage(blog.content, languageId);
+                    const title = content?.title ?? "Untitled blog";
+                    const subtitle = content?.subTitle ?? "";
+                    const descriptionSource =
+                      content?.shortDescription ?? content?.description ?? "";
+                    const excerpt = truncate(stripHtml(descriptionSource), 170);
+                    const imageUrl =
+                      buildBlogImageUrl(blog.thumb) ??
+                      "/images/blog/grid/img1.webp";
+                    const author = blog.createdBy
+                      ? `${blog.createdBy.firstName ?? ""} ${blog.createdBy.lastName ?? ""}`.trim()
+                      : "V Dental Clinics";
+                    const dateLabel = formatDate(blog.createdAt);
+                    const blogCategories =
+                      blog.categories
+                        ?.map(
+                          (category) =>
+                            selectByLanguage(category.content, languageId)
+                              ?.name,
+                        )
+                        .filter(Boolean) ?? [];
 
-                      const href = withLanguage(
-                        blog.slug ? blogPath(blog.slug) : "/blogs",
-                        language,
-                      );
+                    const href = withLanguage(
+                      blog.slug ? blogPath(blog.slug) : "/blogs",
+                      language,
+                    );
 
-                      return (
-                        <TransitionLink
-                          key={blog.id ?? `${blog.slug}-${title}`}
-                          href={href}
-                          className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E5E7E0] bg-white shadow-sm transition-transform duration-200 hover:-translate-y-1"
-                        >
-                          <div className="relative h-96 w-full overflow-hidden bg-[#F3F4EF]">
-                            <img
-                              {...optimizedImage(
-                                imageUrl,
-                                "(min-width: 1024px) 420px, (min-width: 768px) 45vw, 92vw",
-                              )}
-                              alt={title}
-                              className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
-                              loading="lazy"
-                            />
+                    return (
+                      <TransitionLink
+                        key={blog.id ?? `${blog.slug}-${title}`}
+                        href={href}
+                        className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E5E7E0] bg-white shadow-sm transition-transform duration-200 hover:-translate-y-1"
+                      >
+                        <div className="relative h-96 w-full overflow-hidden bg-[#F3F4EF]">
+                          <img
+                            {...optimizedImage(
+                              imageUrl,
+                              "(min-width: 1024px) 420px, (min-width: 768px) 45vw, 92vw",
+                            )}
+                            alt={title}
+                            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                            loading="lazy"
+                          />
+                        </div>
+                        <div className="flex h-full flex-col gap-4 p-6">
+                          <div>
+                            <h2 className="text-xl font-semibold text-[#2F3C2B] transition-colors group-hover:text-[#5f724f]">
+                              {title}
+                            </h2>
+                            {subtitle && (
+                              <p className="mt-2 text-sm text-[#6C7A65]">
+                                {subtitle}
+                              </p>
+                            )}
                           </div>
-                          <div className="flex h-full flex-col gap-4 p-6">
-                            <div>
-                              <h2 className="text-xl font-semibold text-[#2F3C2B] transition-colors group-hover:text-[#5f724f]">
-                                {title}
-                              </h2>
-                              {subtitle && (
-                                <p className="mt-2 text-sm text-[#6C7A65]">
-                                  {subtitle}
-                                </p>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#5f724f]">
-                              {blogCategories.length ? (
-                                blogCategories.map((category) => (
-                                  <span
-                                    key={`${blog.id}-${category}`}
-                                    className="rounded-full bg-[#F6F4E5] px-3 py-1"
-                                  >
-                                    {category}
-                                  </span>
-                                ))
-                              ) : (
-                                <span className="rounded-full bg-[#F6F4E5] px-3 py-1">
-                                  Updates
+                          <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#5f724f]">
+                            {blogCategories.length ? (
+                              blogCategories.map((category) => (
+                                <span
+                                  key={`${blog.id}-${category}`}
+                                  className="rounded-full bg-[#F6F4E5] px-3 py-1"
+                                >
+                                  {category}
                                 </span>
-                              )}
-                            </div>
-                            <div className="mt-auto flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#8A9882]">
-                              <span>{dateLabel}</span>
-                            </div>
+                              ))
+                            ) : (
+                              <span className="rounded-full bg-[#F6F4E5] px-3 py-1">
+                                Updates
+                              </span>
+                            )}
                           </div>
-                        </TransitionLink>
-                      );
-                    })
-                  )}
-                </div>
-                <Pagination
-                  basePath="/blogs"
-                  page={page}
-                  totalPages={totalPages}
-                  language={language}
-                />
+                          <div className="mt-auto flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#8A9882]">
+                            <span>{dateLabel}</span>
+                          </div>
+                        </div>
+                      </TransitionLink>
+                    );
+                  })
+                )}
               </div>
 
-              <aside className="space-y-6 rounded-3xl border border-[#E5E7E0] bg-[#F6F4E5] p-6">
+              <aside className="order-2 space-y-6 lg:order-none rounded-3xl border border-[#E5E7E0] bg-[#F6F4E5] p-6">
                 <div>
                   <h3
                     className="text-sm font-semibold uppercase tracking-[0.2em] text-[#5f724f]"
@@ -451,6 +437,15 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
                   </TrackedWhatsAppLink>
                 </div>
               </aside>
+
+              {/* Under the posts on phones (before the sidebar); centred across the full width on desktop. */}
+              <Pagination
+                basePath="/blogs"
+                page={page}
+                totalPages={totalPages}
+                language={language}
+                className="order-1 lg:order-none lg:col-span-2 lg:mt-2"
+              />
             </div>
           </div>
         </section>

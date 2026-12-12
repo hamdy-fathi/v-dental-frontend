@@ -54,12 +54,15 @@ export default function Pagination({
   page,
   totalPages,
   language,
+  className = "mt-12",
 }: {
   /** Path of the first page, e.g. "/blogs". */
   basePath: string;
   page: number;
   totalPages: number;
   language: Language;
+  /** Spacing and placement; defaults to a top margin under the list. */
+  className?: string;
 }) {
   if (totalPages <= 1) return null;
   const ui = LABELS[language];
@@ -84,7 +87,7 @@ export default function Pagination({
   return (
     <nav
       aria-label={ui.nav}
-      className="mt-12 flex flex-wrap items-center justify-center gap-2"
+      className={`${className} flex flex-wrap items-center justify-center gap-2`}
     >
       {page > 1 ? (
         <Link
