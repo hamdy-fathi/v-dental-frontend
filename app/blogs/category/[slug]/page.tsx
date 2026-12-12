@@ -1,6 +1,14 @@
 import { optimizedImage } from "@/lib/images";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Pagination from "@/components/site/Pagination";
+import {
+  pageCount,
+  pagedPath,
+  pagedTitle,
+  pageSlice,
+  parsePageParam,
+} from "@/lib/pagination";
 import { FloatingActions, HomeFooter, HomeHeader } from "@/components/home";
 import JsonLd from "@/components/JsonLd";
 import LanguageClientInit from "@/components/LanguageClientInit";
@@ -93,6 +101,13 @@ function buildBlogImageUrl(path?: string | null) {
   return `${BLOG_ASSET_BASE_URL}${normalized}`;
 }
 
+/** Newest post first, so a newly published post shows at the top of the list. */
+function newestFirst(a: BlogItem, b: BlogItem) {
+  return (
+    (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0)
+  );
+}
+
 async function fetchBlogsByCategory(slug: string): Promise<BlogItem[]> {
   const response = await fetch(BLOG_FILTER_URL, {
     method: "POST",
@@ -100,7 +115,8 @@ async function fetchBlogsByCategory(slug: string): Promise<BlogItem[]> {
     body: JSON.stringify({
       categorySlug: slug,
       isPublished: true,
-      length: 6,
+      // Every post in the category (the page has no pagination).
+      length: 200,
       start: 0,
     }),
     next: { revalidate: 300 },
@@ -111,7 +127,8 @@ async function fetchBlogsByCategory(slug: string): Promise<BlogItem[]> {
   }
 
   const payload = await response.json();
-  return payload?.data?.data ?? [];
+  const blogs: BlogItem[] = payload?.data?.data ?? [];
+  return blogs.sort(newestFirst);
 }
 
 /** Blog categories, or null if the API is unavailable (so we don't 404 a real category). */
@@ -167,7 +184,7 @@ export const revalidate = 300;
 
 type BlogCategoryPageProps = {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ lang?: string }>;
+  searchParams?: Promise<{ lang?: string; page?: string }>;
 };
 
 export async function generateMetadata({
@@ -175,13 +192,19 @@ export async function generateMetadata({
   searchParams,
 }: BlogCategoryPageProps): Promise<Metadata> {
   const slug = decodeSlug((await params).slug);
-  const language = normalizeLanguage((await searchParams)?.lang);
+  const resolvedSearchParams = await searchParams;
+  const language = normalizeLanguage(resolvedSearchParams?.lang);
+  const page = parsePageParam(resolvedSearchParams?.page);
   const category = await resolveCategory(slug, language);
 
   const metadata = buildPageMetadata({
-    path: blogCategoryPath(slug),
+    path: pagedPath(blogCategoryPath(slug), page),
     lang: language,
-    title: `${category.name} – ${CATEGORY_TITLE_SUFFIX[language]}`,
+    title: pagedTitle(
+      `${category.name} – ${CATEGORY_TITLE_SUFFIX[language]}`,
+      page,
+      language,
+    ),
     description: truncateText(
       category.description || categoryDescription(category.name, language),
       155,
@@ -202,13 +225,21 @@ export default async function BlogCategoryPage({
   const language = normalizeLanguage(resolvedSearchParams?.lang);
   const languageId = languageIdFor(language);
   const category = await resolveCategory(slug, language);
+  const page = parsePageParam(resolvedSearchParams?.page);
   let blogs: BlogItem[] = [];
+  let loadFailed = false;
 
   try {
     blogs = await fetchBlogsByCategory(slug);
   } catch (error) {
     blogs = [];
+    loadFailed = true;
   }
+
+  const totalPages = pageCount(blogs.length);
+  // A page past the end doesn't exist (but don't 404 real pages while the API is down).
+  if (!loadFailed && page > totalPages) notFound();
+  const pageBlogs = pageSlice(blogs, page);
 
   let generalSettings: {
     store_phone?: string;
@@ -301,7 +332,7 @@ export default async function BlogCategoryPage({
                   </span>
                 </div>
               ) : (
-                blogs.map((blog) => {
+                pageBlogs.map((blog) => {
                   const content = selectByLanguage(blog.content, languageId);
                   const title = content?.title ?? "Untitled blog";
                   const subtitle = content?.subTitle ?? "";
@@ -379,6 +410,12 @@ export default async function BlogCategoryPage({
                 })
               )}
             </div>
+            <Pagination
+              basePath={blogCategoryPath(slug)}
+              page={page}
+              totalPages={totalPages}
+              language={language}
+            />
           </div>
         </section>
       </main>

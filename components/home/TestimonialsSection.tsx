@@ -1,7 +1,6 @@
 import { optimizedImage } from "@/lib/images";
 import { Star } from "lucide-react";
 import type { ReviewItem } from "./types";
-import { resolveImageUrl } from "./utils";
 import type { Language } from "@/lib/unified-data";
 import { t } from "@/lib/translations";
 
@@ -66,21 +65,8 @@ export default function TestimonialsSection({
           {reviews.map((review, index) => (
             <div
               key={`${review.reviewer_name ?? "review"}-${index}`}
-              className="rounded-3xl bg-white/10 p-6 backdrop-blur min-w-0"
+              className="flex min-w-0 flex-col rounded-3xl bg-white/10 p-6 backdrop-blur"
             >
-              <img
-                className="mb-4 h-12 w-12"
-                {...optimizedImage(resolveImageUrl(review.image), "48px")}
-                alt={
-                  language === "ar"
-                    ? `صورة من تقييم ${review.reviewer_name ?? "أحد المرضى"} – V Dental Clinics`
-                    : `Photo from ${review.reviewer_name ? `${review.reviewer_name}'s` : "a patient"} review – V Dental Clinics`
-                }
-                width="48"
-                height="48"
-                loading="lazy"
-                decoding="async"
-              />
               <div className="mb-3 flex items-center gap-1 text-[#F8D38E]">
                 {Array.from({ length: Number(review.rating ?? 5) }).map(
                   (_, starIndex) => (
@@ -97,20 +83,8 @@ export default function TestimonialsSection({
               <p className="mt-3 text-sm text-white/80 break-words">
                 {review.review_text ?? ""}
               </p>
-              <div className="mt-6 flex items-center gap-3">
-                <img
-                  className="h-10 w-10 rounded-full object-cover"
-                  {...optimizedImage(
-                    resolveImageUrl(review.reviewer_image),
-                    "40px",
-                  )}
-                  alt={review.reviewer_name ?? ""}
-                  width="40"
-                  height="40"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <h5 className="text-sm font-semibold break-words">
+              <div className="mt-auto pt-6">
+                <h5 className="m-0 border-solid border-white/15 pt-5 [border-width:1px_0_0] text-sm font-semibold break-words">
                   {review.reviewer_name ?? ""}
                 </h5>
               </div>
