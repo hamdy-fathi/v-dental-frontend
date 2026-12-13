@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FloatingActions, HomeFooter, HomeHeader } from "@/components/home";
 import JsonLd from "@/components/JsonLd";
+import BlogFaq, { blogFaqs } from "@/components/site/BlogFaq";
 import LanguageClientInit from "@/components/LanguageClientInit";
 import TransitionLink from "@/components/TransitionLink";
 import TrackedWhatsAppLink from "@/components/TrackedWhatsAppLink";
@@ -18,6 +19,7 @@ import {
   CRUMB_LABELS,
   blogPostingSchema,
   breadcrumbSchema,
+  faqSchema,
 } from "@/lib/schema";
 import { buildPageMetadata, stripHtml, truncateText } from "@/lib/seo";
 import { t } from "@/lib/translations";
@@ -39,6 +41,8 @@ type BlogContent = {
   metaDescription?: string;
   /** Doctor who wrote or reviewed the post (admin "Author" field). */
   author?: string;
+  /** Questions & answers shown under the post (admin: "Questions & answers"). */
+  faqs?: Array<{ question?: string | null; answer?: string | null }>;
   language_id?: number;
 };
 
@@ -250,6 +254,7 @@ export default async function BlogDetailPage({
   const imageUrl = thumbUrl ?? "/images/blog/detail/img1.webp";
   const path = blogPath(slug);
   const author = content?.author?.trim() || null;
+  const faqs = blogFaqs(content?.faqs);
   const dateLabel = formatDate(blog.createdAt);
   const categories =
     blog.categories
@@ -275,6 +280,7 @@ export default async function BlogDetailPage({
           authorName: author,
         })}
       />
+      {faqs.length > 0 && <JsonLd data={faqSchema(faqs)} />}
       <JsonLd
         data={breadcrumbSchema(
           [
@@ -451,6 +457,7 @@ export default async function BlogDetailPage({
             </div>
           </div>
         </section>
+        <BlogFaq faqs={faqs} language={language} whatsappUrl={whatsappUrl} />
       </main>
       <HomeFooter
         storeDescription={storeDescription}

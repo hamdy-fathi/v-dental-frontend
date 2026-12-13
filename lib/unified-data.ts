@@ -1,6 +1,8 @@
 const API_URL = "https://www.vdentaleg.com/api/v1/unified-data/data";
 const API_DOMAIN = "https://www.vdentaleg.com";
 
+import type { CmsGallery } from "@/lib/gallery";
+
 export type Language = "en" | "ar";
 
 type SectionWithContent = {
@@ -17,6 +19,8 @@ export type UnifiedData = {
   sectionReviews: Record<string, unknown> | null;
   sectionBranches: Record<string, unknown> | null;
   sectionDoctors: Record<string, unknown> | null;
+  /** Homepage gallery (both languages; see lib/gallery.ts). Null until saved in the CMS. */
+  sectionGallery?: CmsGallery;
 };
 
 function getLanguageId(lang: Language) {
@@ -99,6 +103,7 @@ export async function fetchUnifiedData(lang: Language = "en"): Promise<UnifiedDa
     sectionReviews: sectionReviews ?? null,
     sectionBranches: sectionBranches ?? null,
     sectionDoctors: sectionDoctors ?? null,
+    sectionGallery: (data.section_gallery as CmsGallery | undefined) ?? null,
   };
 }
 

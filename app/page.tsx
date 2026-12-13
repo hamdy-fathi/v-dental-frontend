@@ -8,6 +8,7 @@ import LanguageClientInit from "@/components/LanguageClientInit";
 import JsonLd from "@/components/JsonLd";
 import { socialProfileUrl, whatsappHref } from "@/lib/contact";
 import { normalizeLanguage } from "@/lib/i18n";
+import { resolveGallery } from "@/lib/gallery";
 import { homeSchema } from "@/lib/schema";
 import { PAGE_SEO, buildPageMetadata } from "@/lib/seo";
 import {
@@ -16,6 +17,7 @@ import {
   BranchesSection,
   DoctorsSection,
   FloatingActions,
+  GallerySection,
   HeroSection,
   HomeFooter,
   HomeHeader,
@@ -75,6 +77,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       sectionReviews: null,
       sectionBranches: null,
       sectionDoctors: null,
+      sectionGallery: null,
     };
   }
   const generalSettings = data.generalSettings as {
@@ -475,6 +478,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           talkDoctorsImages={talkDoctorsImages}
           doctorCountText={doctorCountText}
           reviews={reviewsList}
+          language={language}
+        />
+        <GallerySection
+          gallery={resolveGallery(data.sectionGallery, language)}
           language={language}
         />
         <BranchesSection branches={branchesList} language={language} />
