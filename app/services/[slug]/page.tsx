@@ -47,21 +47,27 @@ import {
   SERVICE_UI,
   casesByService,
   doctorsForService,
-  isServiceSlug,
+  serviceGuide,
   serviceHref,
+  serviceImage,
   servicePath,
+  serviceText,
 } from "@/lib/services";
-import { SERVICE_CATALOG } from "@/lib/services/catalog";
-import { SERVICE_DETAILS } from "@/lib/services/details";
-import { SERVICE_PAGES } from "@/lib/services/pages";
-import { SERVICE_SLUGS } from "@/lib/services/types";
+import { fetchServices } from "@/lib/services/data";
 import { apiImageUrl } from "@/lib/unified-data";
 
 export const revalidate = 10;
-export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return SERVICE_SLUGS.map((slug) => ({ slug }));
+// Services added in the admin get their page on first visit; removed ones return 404.
+export async function generateStaticParams() {
+  return (await fetchServices()).map((service) => ({ slug: service.slug }));
+}
+
+async function findService(slug: string) {
+  const services = await fetchServices();
+  const record = services.find((service) => service.slug === slug);
+  if (!record) notFound();
+  return { record, services };
 }
 
 type ServicePageProps = {
@@ -74,13 +80,15 @@ export async function generateMetadata({
   searchParams,
 }: ServicePageProps): Promise<Metadata> {
   const { slug } = await params;
-  if (!isServiceSlug(slug)) notFound();
+  const { record } = await findService(slug);
   const language = normalizeLanguage((await searchParams)?.lang);
+  const text = serviceText(record, language);
   return buildPageMetadata({
     path: servicePath(slug),
     lang: language,
-    ...SERVICE_PAGES[slug].seo[language],
-    image: new URL(SERVICE_DETAILS[slug].image, SITE_URL).toString(),
+    title: text.seo_title,
+    description: text.seo_description,
+    image: new URL(serviceImage(record), SITE_URL).toString(),
   });
 }
 
@@ -90,45 +98,44 @@ export default async function ServicePage({
   searchParams,
 }: ServicePageProps) {
   const { slug } = await params;
-  if (!isServiceSlug(slug)) notFound();
+  const { record, services } = await findService(slug);
   const language = normalizeLanguage((await searchParams)?.lang);
   const rtl = language === "ar";
   const arrow = rtl ? "←" : "→";
   const ui = SERVICE_UI[language];
   const pageUi = SERVICE_PAGE_UI[language];
-  const item = SERVICE_CATALOG.find((service) => service.slug === slug)!;
-  const details = SERVICE_DETAILS[slug];
-  const page = SERVICE_PAGES[slug];
+  const text = serviceText(record, language);
+  const image = serviceImage(record);
 
   const [{ chrome, doctors }, blogs, beforeAfter] = await Promise.all([
     loadSiteData(language),
     fetchBlogSummaries(language),
     fetchBeforeAfterCases(),
   ]);
-  const name = item.name[language];
+  const name = text.name;
   const phoneLabel = formatPhone(chrome.phone);
   // The WhatsApp message stays in Arabic (the clinic's chosen pre-fill), naming the treatment.
   const whatsappUrl = whatsappHref(
     chrome.phone,
-    serviceBookingMessage(item.name.ar),
+    serviceBookingMessage(serviceText(record, "ar").name),
   );
-  const specialists = doctorsForService(slug, doctors)
+  const specialists = doctorsForService(record, doctors)
     .filter((doctor) => doctor.name?.trim())
     .map((doctor) => ({
       name: doctor.name!.trim(),
       role: doctor.short_description?.trim().split("\n")[0] ?? "",
       photo: apiImageUrl(doctor.small_image),
     }));
-  const guide = details.blogSlugs
-    .map((blogSlug) => blogs.find((blog) => blog.slug === blogSlug))
-    .find((blog) => blog?.title);
-  const result = casesByService(beforeAfter).get(slug)?.[0] ?? null;
-  const faqs = [
-    details.faq[language],
-    ...page.faqs[language],
-    COST_FAQ[language],
-  ];
-  const others = SERVICE_CATALOG.filter((service) => service.slug !== slug);
+  const guide = serviceGuide(record, blogs);
+  const result = casesByService(beforeAfter, services).get(slug)?.[0] ?? null;
+  const faqs = [...text.faqs, COST_FAQ[language]];
+  const others = services
+    .map((service, index) => ({
+      slug: service.slug,
+      number: String(index + 1).padStart(2, "0"),
+      text: serviceText(service, language),
+    }))
+    .filter((service) => service.slug !== slug);
 
   const crumbs = [
     { name: CRUMB_LABELS[language].home, path: "/" },
@@ -144,8 +151,8 @@ export default async function ServicePage({
           {
             slug,
             name,
-            description: details.description[language],
-            image: details.image,
+            description: text.description || text.summary,
+            image,
           },
           language,
         )}
@@ -190,15 +197,15 @@ export default async function ServicePage({
           <div className="flex flex-col gap-5 text-start">
             <p className={EYEBROW}>{ui.services}</p>
             <h1 className="text-[32px] font-semibold leading-[1.12] text-[#2F3C2B] [text-wrap:balance] sm:text-[42px] lg:text-[50px]">
-              {page.h1[language]}
+              {text.h1}
             </h1>
             <p className="max-w-[560px] text-[17px] leading-[1.65] text-[#4B5A45] sm:text-[18px]">
-              {page.lead[language]}
+              {text.lead}
             </p>
             <div className="flex flex-wrap gap-3 pt-1.5">
               <TrackedWhatsAppLink href={whatsappUrl} className={PRIMARY}>
                 <ChatIcon />
-                {details.book[language]}
+                {text.book}
               </TrackedWhatsAppLink>
               <TrackedCallLink href={telHref(chrome.phone)} className={OUTLINE}>
                 <PhoneIcon />
@@ -212,10 +219,7 @@ export default async function ServicePage({
             </ul>
           </div>
           <img
-            {...optimizedImage(
-              details.image,
-              "(min-width: 1024px) 560px, 92vw",
-            )}
+            {...optimizedImage(image, "(min-width: 1024px) 560px, 92vw")}
             fetchPriority="high"
             alt={`${name} – V Dental Clinics`}
             width={1200}
@@ -232,9 +236,11 @@ export default async function ServicePage({
           <div className="flex min-w-0 flex-col gap-4 text-start">
             <p className={EYEBROW}>{pageUi.whatIs}</p>
             <h2 className={H2}>{name}</h2>
-            <p className="text-base leading-[1.8] text-[#4B5A45] sm:text-[17px]">
-              {details.description[language]}
-            </p>
+            {text.description && (
+              <p className="text-base leading-[1.8] text-[#4B5A45] sm:text-[17px]">
+                {text.description}
+              </p>
+            )}
             <div className="mt-2 flex flex-col gap-3 border-t border-solid border-[#E3E1D3] pt-6">
               <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#7A5F24]">
                 {ui.specialists}
@@ -292,13 +298,15 @@ export default async function ServicePage({
             </div>
           </div>
           <aside className="flex flex-col gap-5 self-start rounded-[28px] bg-[#F7F5EA] p-7 text-start sm:p-9">
-            <h2 className="text-[22px] font-semibold leading-snug text-[#2F3C2B]">
-              {pageUi.goodFor}
-            </h2>
-            <ul className="flex list-none flex-col gap-3 p-0">
-              {details.goodFor[language].map((point) => (
+            {text.good_for.length > 0 && (
+              <h2 className="text-[22px] font-semibold leading-snug text-[#2F3C2B]">
+                {pageUi.goodFor}
+              </h2>
+            )}
+            <ul className="flex list-none flex-col gap-3 p-0 empty:hidden">
+              {text.good_for.map((point, pointIndex) => (
                 <li
-                  key={point}
+                  key={pointIndex}
                   className="flex items-start gap-2.5 text-[15px] leading-normal text-[#2F3C2B]"
                 >
                   <CheckIcon
@@ -314,44 +322,46 @@ export default async function ServicePage({
               className={`${PRIMARY} self-start`}
             >
               <ChatIcon />
-              {details.book[language]}
+              {text.book}
             </TrackedWhatsAppLink>
           </aside>
         </div>
       </section>
 
-      <section className="border-y border-solid border-[#E3E1D3] bg-[#FBFAF4] py-14 lg:py-20">
-        <div
-          className={`${WRAP} grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}
-        >
-          <div className="flex flex-col gap-4 self-start text-start">
-            <h2 className={H2}>{pageUi.steps}</h2>
-            <p className="max-w-[420px] text-base leading-[1.7] text-[#4B5A45]">
-              {pageUi.stepsLead}
-            </p>
+      {text.steps.length > 0 && (
+        <section className="border-y border-solid border-[#E3E1D3] bg-[#FBFAF4] py-14 lg:py-20">
+          <div
+            className={`${WRAP} grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}
+          >
+            <div className="flex flex-col gap-4 self-start text-start">
+              <h2 className={H2}>{pageUi.steps}</h2>
+              <p className="max-w-[420px] text-base leading-[1.7] text-[#4B5A45]">
+                {pageUi.stepsLead}
+              </p>
+            </div>
+            <ol className="flex list-none flex-col p-0">
+              {text.steps.map((step, index) => (
+                <li
+                  key={index}
+                  className="grid grid-cols-[auto_1fr] gap-5 border-b border-solid border-[#E3E1D3] py-6 text-start first:pt-0 last:border-b-0 last:pb-0"
+                >
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#5E734D] text-base font-semibold text-white">
+                    {index + 1}
+                  </span>
+                  <div className="pt-1.5">
+                    <h3 className="text-lg font-semibold leading-snug text-[#2F3C2B]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1.5 text-[15px] leading-[1.7] text-[#4B5A45]">
+                      {step.text}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-          <ol className="flex list-none flex-col p-0">
-            {page.steps[language].map((step, index) => (
-              <li
-                key={step.title}
-                className="grid grid-cols-[auto_1fr] gap-5 border-b border-solid border-[#E3E1D3] py-6 text-start first:pt-0 last:border-b-0 last:pb-0"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#5E734D] text-base font-semibold text-white">
-                  {index + 1}
-                </span>
-                <div className="pt-1.5">
-                  <h3 className="text-lg font-semibold leading-snug text-[#2F3C2B]">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1.5 text-[15px] leading-[1.7] text-[#4B5A45]">
-                    {step.text}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+        </section>
+      )}
 
       {result && (
         <section className="py-14 lg:py-20">
@@ -410,9 +420,9 @@ export default async function ServicePage({
         <div className={`${WRAP} max-w-[912px]`}>
           <h2 className={H2}>{ui.faqTitle}</h2>
           <div className="mt-6 border-t border-solid border-[#E3E1D3]">
-            {faqs.map((faq) => (
+            {faqs.map((faq, faqIndex) => (
               <details
-                key={faq.question}
+                key={faqIndex}
                 className="group border-b border-solid border-[#E3E1D3] px-1 py-5"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-start text-[#2F3C2B]">
@@ -435,53 +445,52 @@ export default async function ServicePage({
         </div>
       </section>
 
-      <section className="pb-16 lg:pb-20">
-        <div className={`${WRAP} flex flex-col gap-7 text-start`}>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className={H2}>{pageUi.otherTreatments}</h2>
-            <Link
-              href={withLanguage("/services", language)}
-              className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#5E734D] hover:text-[#2F3C2B]"
-            >
-              {pageUi.allServices}
-              <ArrowIcon size={16} rtl={rtl} />
-            </Link>
-          </div>
-          <ul className="grid list-none gap-x-12 border-t border-solid border-[#E3E1D3] p-0 lg:grid-cols-2">
-            {others.map((service) => (
-              <li
-                key={service.slug}
-                className="border-b border-solid border-[#E3E1D3]"
+      {others.length > 0 && (
+        <section className="pb-16 lg:pb-20">
+          <div className={`${WRAP} flex flex-col gap-7 text-start`}>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className={H2}>{pageUi.otherTreatments}</h2>
+              <Link
+                href={withLanguage("/services", language)}
+                className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#5E734D] hover:text-[#2F3C2B]"
               >
-                <Link
-                  href={serviceHref(service.slug, language)}
-                  className="group flex items-start gap-5 px-1 py-[22px] text-[#2F3C2B]"
+                {pageUi.allServices}
+                <ArrowIcon size={16} rtl={rtl} />
+              </Link>
+            </div>
+            <ul className="grid list-none gap-x-12 border-t border-solid border-[#E3E1D3] p-0 lg:grid-cols-2">
+              {others.map((service) => (
+                <li
+                  key={service.slug}
+                  className="border-b border-solid border-[#E3E1D3]"
                 >
-                  <span className="pt-0.5 text-sm font-semibold tracking-[0.12em] text-[#7A5F24]">
-                    {String(SERVICE_CATALOG.indexOf(service) + 1).padStart(
-                      2,
-                      "0",
-                    )}
-                  </span>
-                  <span className="flex flex-1 flex-col gap-1">
-                    <span className="text-lg font-semibold group-hover:text-[#5E734D]">
-                      {service.name[language]}
+                  <Link
+                    href={serviceHref(service.slug, language)}
+                    className="group flex items-start gap-5 px-1 py-[22px] text-[#2F3C2B]"
+                  >
+                    <span className="pt-0.5 text-sm font-semibold tracking-[0.12em] text-[#7A5F24]">
+                      {service.number}
                     </span>
-                    <span className="text-sm leading-[1.55] text-[#4B5A45]">
-                      {service.summary[language]}
+                    <span className="flex flex-1 flex-col gap-1">
+                      <span className="text-lg font-semibold group-hover:text-[#5E734D]">
+                        {service.text.name}
+                      </span>
+                      <span className="text-sm leading-[1.55] text-[#4B5A45]">
+                        {service.text.summary}
+                      </span>
                     </span>
-                  </span>
-                  <ArrowIcon
-                    size={20}
-                    rtl={rtl}
-                    className="mt-1 flex-shrink-0 text-[#5E734D] transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+                    <ArrowIcon
+                      size={20}
+                      rtl={rtl}
+                      className="mt-1 flex-shrink-0 text-[#5E734D] transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="pb-20">
         <div className={WRAP}>
@@ -496,7 +505,7 @@ export default async function ServicePage({
               <div className="flex flex-wrap gap-3 pt-1.5">
                 <TrackedWhatsAppLink href={whatsappUrl} className={LIGHT}>
                   <ChatIcon />
-                  {details.book[language]}
+                  {text.book}
                 </TrackedWhatsAppLink>
                 <TrackedCallLink
                   href={telHref(chrome.phone)}

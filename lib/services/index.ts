@@ -1,28 +1,84 @@
 import type { DoctorItem } from "@/components/home/types";
+import { publicBlogSlug } from "@/lib/blog-slugs";
 import { withLanguage } from "@/lib/i18n";
-import type { Language } from "@/lib/unified-data";
-import { SERVICE_DETAILS } from "./details";
-import { SERVICE_SLUGS, type ServiceSlug } from "./types";
+import { apiImageUrl, type Language } from "@/lib/unified-data";
+import type { ServiceRecord, ServiceText } from "./types";
 
-export type { ServiceSlug } from "./types";
+export type { ServiceRecord, ServiceText } from "./types";
+
+/** Photo for a treatment that has none set in the admin. */
+const FALLBACK_IMAGE = "/images/services/v-dental-clinics-team.webp";
 
 /** Path of a treatment's own page, e.g. /services/dental-implants. */
-export function servicePath(slug: ServiceSlug | string) {
+export function servicePath(slug: string) {
   return `/services/${slug}`;
 }
 
 /** Link to a treatment's own page in a language, e.g. /services/dental-implants?lang=ar. */
-export function serviceHref(slug: ServiceSlug | string, language: Language) {
+export function serviceHref(slug: string, language: Language) {
   return withLanguage(servicePath(slug), language);
 }
 
-export function isServiceSlug(value: string): value is ServiceSlug {
-  return (SERVICE_SLUGS as readonly string[]).includes(value);
+/** Shortens text to at most `max` characters at a word break. */
+function clip(text: string, max: number) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/, "")}…`;
+}
+
+/**
+ * A treatment's text in one language. Empty fields are filled from the same language where it can
+ * (the name for the heading, the summary for the intro), else from the other language, so a
+ * half-filled service still makes a complete page.
+ */
+export function serviceText(
+  service: ServiceRecord,
+  language: Language,
+): ServiceText {
+  const own = service.content[language];
+  const other = service.content[language === "ar" ? "en" : "ar"];
+  const name = own.name || other.name;
+  const summary = own.summary || other.summary;
+  const description = own.description || other.description;
+  const siteName = "V Dental Clinics";
+  return {
+    name,
+    summary,
+    short: own.short || own.name || other.short || name,
+    book: own.book || SERVICE_UI[language].bookWhatsapp,
+    description,
+    good_for: own.good_for.length ? own.good_for : other.good_for,
+    h1: own.h1 || own.name || other.h1 || name,
+    lead: own.lead || own.summary || other.lead || summary,
+    steps: own.steps.length ? own.steps : other.steps,
+    faqs: own.faqs.length ? own.faqs : other.faqs,
+    seo_title:
+      own.seo_title ||
+      (own.name && `${own.name} – ${siteName}`) ||
+      other.seo_title ||
+      `${name} – ${siteName}`,
+    seo_description:
+      own.seo_description ||
+      clip(own.summary || own.description, 155) ||
+      other.seo_description ||
+      clip(summary || description, 155),
+  };
+}
+
+/** The treatment's photo, as a URL for <img> (site photos stay relative). */
+export function serviceImage(service: ServiceRecord) {
+  if (!service.image) return FALLBACK_IMAGE;
+  if (service.image.startsWith("/images/")) return service.image;
+  return apiImageUrl(service.image) ?? FALLBACK_IMAGE;
 }
 
 /** CMS doctors whose title matches the treatment (e.g. "Consultant in Orthodontics"). */
-export function doctorsForService(slug: ServiceSlug, doctors: DoctorItem[]) {
-  const keywords = SERVICE_DETAILS[slug].doctorKeywords;
+export function doctorsForService(
+  service: ServiceRecord,
+  doctors: DoctorItem[],
+) {
+  const keywords = service.doctor_keywords;
   if (keywords.length === 0) return [];
   return doctors.filter((doctor) => {
     const title = (doctor.short_description ?? "").toLowerCase();
@@ -30,30 +86,89 @@ export function doctorsForService(slug: ServiceSlug, doctors: DoctorItem[]) {
   });
 }
 
+/** The first related blog post that is published, for the "Read our guide" link. */
+export function serviceGuide<T extends { slug: string; title: string }>(
+  service: ServiceRecord,
+  blogs: T[],
+) {
+  return (
+    service.blog_slugs
+      .map((slug) => blogs.find((blog) => blog.slug === publicBlogSlug(slug)))
+      .find((blog) => blog?.title) ?? null
+  );
+}
+
 /**
- * Before & after cases for each treatment. A case goes to the treatment its description mentions
- * most often (ties go to the earlier treatment), so the same photos never show twice on the page.
+ * Before & after cases for each treatment (by slug). A case goes to the treatment its description
+ * mentions most often (ties go to the earlier treatment), so the same photos never show twice on
+ * the page.
  */
-export function casesByService<T extends { description: string }>(cases: T[]) {
-  const result = new Map<ServiceSlug, T[]>();
+export function casesByService<T extends { description: string }>(
+  cases: T[],
+  services: ServiceRecord[],
+) {
+  const result = new Map<string, T[]>();
   for (const item of cases) {
     const text = item.description.toLowerCase();
-    let best: ServiceSlug | null = null;
+    let best: string | null = null;
     let bestCount = 0;
-    for (const slug of SERVICE_SLUGS) {
-      const count = SERVICE_DETAILS[slug].caseKeywords.reduce(
+    for (const service of services) {
+      const count = service.case_keywords.reduce(
         (total, keyword) =>
           total + text.split(keyword.toLowerCase()).length - 1,
         0,
       );
       if (count > bestCount) {
-        best = slug;
+        best = service.slug;
         bestCount = count;
       }
     }
     if (best) result.set(best, [...(result.get(best) ?? []), item]);
   }
   return result;
+}
+
+const NUMBER_WORDS: Record<Language, string[]> = {
+  en: [
+    "",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+  ],
+  ar: [
+    "",
+    "",
+    "",
+    "ثلاثة",
+    "أربعة",
+    "خمسة",
+    "ستة",
+    "سبعة",
+    "ثمانية",
+    "تسعة",
+    "عشرة",
+  ],
+};
+
+/** "Eight treatments" / "ثمانية علاجات", for the services page intro. */
+export function treatmentCount(count: number, language: Language) {
+  if (language === "en") {
+    const word = NUMBER_WORDS.en[count] ?? String(count);
+    return `${word} ${count === 1 ? "treatment" : "treatments"}`;
+  }
+  if (count === 1) return "علاج واحد";
+  if (count === 2) return "علاجان";
+  if (count <= 10) return `${NUMBER_WORDS.ar[count]} علاجات`;
+  return `${count} علاجًا`;
 }
 
 /** Closing FAQ on the services page, after one question per treatment. */
@@ -130,6 +245,7 @@ export const SERVICE_UI: Record<
     fridayClosed: string;
     teamLink: string;
     learnMore: string;
+    /** "{treatments}" is replaced by treatmentCount(). */
     heroLead: string;
     facts: string[];
     jumpTo: string;
@@ -158,7 +274,7 @@ export const SERVICE_UI: Record<
     teamLink: "Meet the whole team",
     learnMore: "Learn more",
     heroLead:
-      "Eight treatments, one team of specialists. Every plan starts with a proper examination and, where needed, a 3D CBCT scan, so you know the plan and the cost before anything begins.",
+      "{treatments}, one team of specialists. Every plan starts with a proper examination and, where needed, a 3D CBCT scan, so you know the plan and the cost before anything begins.",
     facts: [
       "Sat – Thu · 2 – 10 PM",
       "2 branches",
@@ -190,7 +306,7 @@ export const SERVICE_UI: Record<
     teamLink: "تعرّف على الفريق الطبي",
     learnMore: "اعرف أكثر",
     heroLead:
-      "ثمانية علاجات وفريق واحد من الأطباء المتخصصين. تبدأ كل خطة بكشف دقيق، وبأشعة CBCT ثلاثية الأبعاد عند الحاجة، لتعرف الخطة والتكلفة قبل أن نبدأ.",
+      "{treatments} وفريق واحد من الأطباء المتخصصين. تبدأ كل خطة بكشف دقيق، وبأشعة CBCT ثلاثية الأبعاد عند الحاجة، لتعرف الخطة والتكلفة قبل أن نبدأ.",
     facts: ["السبت – الخميس · 2 – 10 مساءً", "فرعان", "طبيب متخصص لكل علاج"],
     jumpTo: "انتقل إلى",
     anyDentist: "جميع أطبائنا",

@@ -99,18 +99,6 @@ export default function DoctorsSection({
                           loading="lazy"
                           decoding="async"
                         />
-                        <div className="absolute left-4 top-4">
-                          <img
-                            className="h-6 w-6 rounded-full object-cover"
-                            {...optimizedImage(
-                              resolveImageUrl(doctor.small_image),
-                              "24px",
-                            )}
-                            loading="lazy"
-                            decoding="async"
-                            alt={doctor.name ?? "v-Dental Clinic"}
-                          />
-                        </div>
                       </div>
                       <div className="mt-5">
                         <h3 className="text-lg font-semibold text-[#2F3C2B]">

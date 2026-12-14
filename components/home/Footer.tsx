@@ -5,8 +5,8 @@ import { Facebook, Instagram } from "lucide-react";
 import TransitionLink from "@/components/TransitionLink";
 import { BRANCHES } from "@/lib/branches";
 import { normalizeLanguage, withLanguage as localizedHref } from "@/lib/i18n";
-import { SERVICE_CATALOG } from "@/lib/services/catalog";
 import { t } from "@/lib/translations";
+import type { Language } from "@/lib/unified-data";
 
 const TikTokIcon = ({ className }: { className?: string }) => (
   <svg
@@ -25,9 +25,13 @@ type HomeFooterProps = {
   instagramUrl: string;
   facebookUrl: string;
   tiktokUrl: string;
+  /** Visible treatments in order (admin → Services), named in both languages. */
+  services: Array<{ slug: string; name: Record<Language, string> }>;
 };
 
-export default function HomeFooter({ storeDescription, instagramUrl, facebookUrl, tiktokUrl }: HomeFooterProps) {
+export type { HomeFooterProps };
+
+export default function HomeFooter({ storeDescription, instagramUrl, facebookUrl, tiktokUrl, services }: HomeFooterProps) {
   const currentYear = new Date().getFullYear();
   const searchParams = useSearchParams();
   const language = normalizeLanguage(searchParams?.get("lang"));
@@ -70,7 +74,7 @@ export default function HomeFooter({ storeDescription, instagramUrl, facebookUrl
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-[0.15em] text-white">{t(language, "footer.services")}</h4>
             <ul className="mt-4 space-y-2 list-none p-0 text-sm text-white/80">
-              {SERVICE_CATALOG.map((service) => (
+              {services.map((service) => (
                 <li key={service.slug}>
                   <TransitionLink href={withLanguage(`/services/${service.slug}`)} className="text-white/90 hover:text-white">
                     {service.name[language]}

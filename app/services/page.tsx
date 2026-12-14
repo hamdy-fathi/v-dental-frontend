@@ -44,10 +44,13 @@ import {
   SERVICE_UI,
   casesByService,
   doctorsForService,
+  serviceGuide,
   serviceHref,
+  serviceImage,
+  serviceText,
+  treatmentCount,
 } from "@/lib/services";
-import { SERVICE_CATALOG } from "@/lib/services/catalog";
-import { SERVICE_DETAILS } from "@/lib/services/details";
+import { fetchServices } from "@/lib/services/data";
 import { apiImageUrl } from "@/lib/unified-data";
 
 export const revalidate = 10;
@@ -73,35 +76,35 @@ export default async function ServicesPage({
   const language = normalizeLanguage((await searchParams)?.lang);
   const ui = SERVICE_UI[language];
   const arrow = language === "ar" ? "←" : "→";
-  const [{ chrome, doctors }, blogs, beforeAfter] = await Promise.all([
+  const [{ chrome, doctors }, blogs, beforeAfter, records] = await Promise.all([
     loadSiteData(language),
     fetchBlogSummaries(language),
     fetchBeforeAfterCases(),
+    fetchServices(),
   ]);
-  const cases = casesByService(beforeAfter);
+  const cases = casesByService(beforeAfter, records);
   const phoneLabel = formatPhone(chrome.phone);
 
-  const services = SERVICE_CATALOG.map((item, index) => {
-    const details = SERVICE_DETAILS[item.slug];
-    const guide = details.blogSlugs
-      .map((slug) => blogs.find((blog) => blog.slug === slug))
-      .find((blog) => blog?.title);
+  const services = records.map((record, index) => {
+    const text = serviceText(record, language);
+    const guide = serviceGuide(record, blogs);
     return {
-      slug: item.slug,
-      href: serviceHref(item.slug, language),
+      slug: record.slug,
+      href: serviceHref(record.slug, language),
       number: String(index + 1).padStart(2, "0"),
-      name: item.name[language],
-      short: details.short[language],
-      book: details.book[language],
-      image: details.image,
-      description: details.description[language],
-      goodFor: details.goodFor[language],
+      name: text.name,
+      short: text.short,
+      book: text.book,
+      image: serviceImage(record),
+      description: text.description,
+      goodFor: text.good_for,
+      firstFaq: text.faqs[0] ?? null,
       // The WhatsApp message stays in Arabic (the clinic's chosen pre-fill), naming the treatment.
       whatsappUrl: whatsappHref(
         chrome.phone,
-        serviceBookingMessage(item.name.ar),
+        serviceBookingMessage(serviceText(record, "ar").name),
       ),
-      specialists: doctorsForService(item.slug, doctors)
+      specialists: doctorsForService(record, doctors)
         .filter((doctor) => doctor.name?.trim())
         .slice(0, 2)
         .map((doctor) => ({
@@ -111,11 +114,13 @@ export default async function ServicesPage({
         })),
       guideHref: guide ? withLanguage(blogPath(guide.slug), language) : null,
       // One real case per treatment; the rest are on /before-after.
-      result: cases.get(item.slug)?.[0] ?? null,
+      result: cases.get(record.slug)?.[0] ?? null,
     };
   });
   const faqs = [
-    ...SERVICE_CATALOG.map((item) => SERVICE_DETAILS[item.slug].faq[language]),
+    ...services.flatMap((service) =>
+      service.firstFaq ? [service.firstFaq] : [],
+    ),
     COST_FAQ[language],
   ];
 
@@ -150,7 +155,10 @@ export default async function ServicesPage({
               {ui.servicesTitle}
             </h1>
             <p className="max-w-[540px] text-[17px] leading-[1.65] text-[#4B5A45] sm:text-[18px]">
-              {ui.heroLead}
+              {ui.heroLead.replace(
+                "{treatments}",
+                treatmentCount(services.length, language),
+              )}
             </p>
             <div className="flex flex-wrap gap-3 pt-1.5">
               <TrackedWhatsAppLink
@@ -243,13 +251,15 @@ export default async function ServicesPage({
                     {service.name}
                   </Link>
                 </h2>
-                <p className="text-base leading-[1.75] text-[#4B5A45]">
-                  {service.description}
-                </p>
+                {service.description && (
+                  <p className="text-base leading-[1.75] text-[#4B5A45]">
+                    {service.description}
+                  </p>
+                )}
                 <ul className="flex list-none flex-col gap-2.5 p-0">
-                  {service.goodFor.map((point) => (
+                  {service.goodFor.map((point, pointIndex) => (
                     <li
-                      key={point}
+                      key={pointIndex}
                       className="flex items-start gap-2.5 text-[15px] leading-normal text-[#2F3C2B]"
                     >
                       <CheckIcon
@@ -389,9 +399,9 @@ export default async function ServicesPage({
         <div className={`${WRAP} max-w-[912px]`}>
           <h2 className={H2}>{ui.faqTitle}</h2>
           <div className="mt-6 border-t border-solid border-[#E3E1D3]">
-            {faqs.map((faq) => (
+            {faqs.map((faq, faqIndex) => (
               <details
-                key={faq.question}
+                key={faqIndex}
                 className="group border-b border-solid border-[#E3E1D3] px-1 py-5"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-start text-[#2F3C2B]">

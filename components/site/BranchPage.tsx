@@ -38,8 +38,8 @@ import { normalizeLanguage, withLanguage } from "@/lib/i18n";
 import { loadSiteData } from "@/lib/page-data";
 import { CRUMB_LABELS, branchSchema, breadcrumbSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
-import { SERVICE_UI, serviceHref } from "@/lib/services";
-import { SERVICE_CATALOG } from "@/lib/services/catalog";
+import { SERVICE_UI, serviceHref, serviceText } from "@/lib/services";
+import { fetchServices } from "@/lib/services/data";
 import { apiImageUrl, extractIframeSrc } from "@/lib/unified-data";
 
 export type BranchPageProps = {
@@ -79,7 +79,10 @@ export default async function BranchPage({
   const serviceUi = SERVICE_UI[language];
   const other = BRANCHES.find((item) => item.id !== branch.id)!;
 
-  const { chrome, sameAs, doctors, cmsBranches } = await loadSiteData(language);
+  const [{ chrome, sameAs, doctors, cmsBranches }, services] = await Promise.all([
+    loadSiteData(language),
+    fetchServices(),
+  ]);
   const cmsBranch = cmsBranchFor(branch, cmsBranches);
   const mapSrc = extractIframeSrc(cmsBranch?.iframe);
   const photos = (cmsBranch?.images ?? [])
@@ -383,7 +386,7 @@ export default async function BranchPage({
             </Link>
           </div>
           <ul className="grid list-none gap-x-12 border-t border-solid border-[#E3E1D3] p-0 lg:grid-cols-2">
-            {SERVICE_CATALOG.map((service, index) => (
+            {services.map((service, index) => (
               <li
                 key={service.slug}
                 className="border-b border-solid border-[#E3E1D3]"
@@ -397,10 +400,10 @@ export default async function BranchPage({
                   </span>
                   <span className="flex flex-1 flex-col gap-1">
                     <span className="text-lg font-semibold group-hover:text-[#5E734D]">
-                      {service.name[language]}
+                      {serviceText(service, language).name}
                     </span>
                     <span className="text-sm leading-[1.55] text-[#4B5A45]">
-                      {service.summary[language]}
+                      {serviceText(service, language).summary}
                     </span>
                   </span>
                   <ArrowIcon
