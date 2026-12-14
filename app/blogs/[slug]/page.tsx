@@ -115,7 +115,7 @@ async function fetchBlogDetail(
       `${BLOG_DETAIL_URL}/${encodeURIComponent(candidate)}`,
       {
         headers: { "Content-Type": "application/json" },
-        next: { revalidate: 300 },
+        next: { revalidate: 10 },
       },
     );
 
@@ -150,7 +150,7 @@ function buildDescription(content: BlogContent | null) {
   return truncateText(source.trim(), 155);
 }
 
-export const revalidate = 300;
+export const revalidate = 10;
 
 type BlogDetailPageProps = {
   params: Promise<{ slug: string }>;

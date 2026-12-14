@@ -119,7 +119,7 @@ async function fetchBlogsByCategory(slug: string): Promise<BlogItem[]> {
       length: 200,
       start: 0,
     }),
-    next: { revalidate: 300 },
+    next: { revalidate: 10 },
   });
 
   if (!response.ok) {
@@ -136,7 +136,7 @@ async function fetchCategories(): Promise<CategoryItem[] | null> {
   try {
     const response = await fetch(CATEGORY_API_URL, {
       headers: { "Content-Type": "application/json" },
-      next: { revalidate: 300 },
+      next: { revalidate: 10 },
     });
     if (!response.ok) return null;
     const payload = await response.json();
@@ -180,7 +180,7 @@ function categoryDescription(name: string, language: Language) {
     : `Articles about ${name} from the dentists at V Dental Clinics in New Cairo and Nasr City.`;
 }
 
-export const revalidate = 300;
+export const revalidate = 10;
 
 type BlogCategoryPageProps = {
   params: Promise<{ slug: string }>;

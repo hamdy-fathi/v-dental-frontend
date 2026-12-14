@@ -101,7 +101,7 @@ export type BeforeAfterCase = {
 export async function fetchBeforeAfterCases(): Promise<BeforeAfterCase[]> {
   try {
     const response = await fetch(`${API_BASE}/before-after`, {
-      next: { revalidate: 300 },
+      next: { revalidate: 10 },
     });
     if (!response.ok) return [];
     const payload = (await response.json()) as {
@@ -145,7 +145,7 @@ type BlogListItem = {
 export const fetchBlogSummaries = unstable_cache(
   loadBlogSummaries,
   ["blog-summaries"],
-  { revalidate: 300 },
+  { revalidate: 10 },
 );
 
 async function loadBlogSummaries(language: Language): Promise<BlogSummary[]> {

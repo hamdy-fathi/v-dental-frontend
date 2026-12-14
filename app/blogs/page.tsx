@@ -129,7 +129,7 @@ async function fetchBlogs(): Promise<BlogItem[]> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(BLOG_QUERY),
-    next: { revalidate: 300 },
+    next: { revalidate: 10 },
   });
 
   if (!response.ok) {
@@ -144,7 +144,7 @@ async function fetchBlogs(): Promise<BlogItem[]> {
 async function fetchCategories(): Promise<CategoryItem[]> {
   const response = await fetch(CATEGORY_API_URL, {
     headers: { "Content-Type": "application/json" },
-    next: { revalidate: 300 },
+    next: { revalidate: 10 },
   });
 
   if (!response.ok) {
@@ -155,7 +155,7 @@ async function fetchCategories(): Promise<CategoryItem[]> {
   return payload?.data?.data ?? [];
 }
 
-export const revalidate = 300;
+export const revalidate = 10;
 
 type BlogsPageProps = {
   searchParams?: Promise<{ lang?: string; page?: string }>;

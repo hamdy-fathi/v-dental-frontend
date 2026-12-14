@@ -33,7 +33,7 @@ import type {
   ReviewItem,
 } from "@/components/home/types";
 
-export const revalidate = 300;
+export const revalidate = 10;
 
 type HomePageProps = {
   searchParams?: Promise<{ lang?: string }>;
@@ -476,7 +476,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         />
         <TestimonialsSection
           talkDoctorsImages={talkDoctorsImages}
-          doctorCountText={doctorCountText}
           reviews={reviewsList}
           language={language}
         />

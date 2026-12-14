@@ -62,7 +62,7 @@ export function normalizeLineBreaks(text?: string | null) {
 export async function fetchUnifiedData(lang: Language = "en"): Promise<UnifiedData> {
   const response = await fetch(API_URL, {
     headers: { "Content-Type": "application/json" },
-    next: { revalidate: 300 },
+    next: { revalidate: 10 },
   });
 
   if (!response.ok) {

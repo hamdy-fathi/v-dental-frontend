@@ -11,7 +11,7 @@ import { t } from "@/lib/translations";
 import { fetchBeforeAfterCases } from "@/lib/page-data";
 import { fetchUnifiedData, type UnifiedData } from "@/lib/unified-data";
 
-export const revalidate = 300;
+export const revalidate = 10;
 
 type BeforeAfterPageProps = {
   searchParams?: Promise<{ lang?: string }>;

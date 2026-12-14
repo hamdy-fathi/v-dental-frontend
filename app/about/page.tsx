@@ -10,7 +10,7 @@ import { t } from "@/lib/translations";
 import { apiImageUrl, fetchUnifiedData, type UnifiedData } from "@/lib/unified-data";
 import type { FeatureItem } from "@/components/home/types";
 
-export const revalidate = 300;
+export const revalidate = 10;
 
 type AboutPageProps = {
   searchParams?: Promise<{ lang?: string }>;

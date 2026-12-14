@@ -50,7 +50,7 @@ import { SERVICE_CATALOG } from "@/lib/services/catalog";
 import { SERVICE_DETAILS } from "@/lib/services/details";
 import { apiImageUrl } from "@/lib/unified-data";
 
-export const revalidate = 300;
+export const revalidate = 10;
 
 type ServicesPageProps = {
   searchParams?: Promise<{ lang?: string }>;

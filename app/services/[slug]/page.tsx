@@ -57,7 +57,7 @@ import { SERVICE_PAGES } from "@/lib/services/pages";
 import { SERVICE_SLUGS } from "@/lib/services/types";
 import { apiImageUrl } from "@/lib/unified-data";
 
-export const revalidate = 300;
+export const revalidate = 10;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
