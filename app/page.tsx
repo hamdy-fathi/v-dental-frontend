@@ -475,7 +475,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           experienceYears={experienceYears}
         />
         <TestimonialsSection
-          talkDoctorsImages={talkDoctorsImages}
           reviews={reviewsList}
           language={language}
         />

@@ -1,4 +1,3 @@
-import { optimizedImage } from "@/lib/images";
 import { Star } from "lucide-react";
 import type { ReviewItem } from "./types";
 import type { Language } from "@/lib/unified-data";
@@ -11,13 +10,11 @@ const ROW_LABELS: Record<Language, { region: string; previous: string; next: str
 };
 
 type TestimonialsSectionProps = {
-  talkDoctorsImages: string[];
   reviews: ReviewItem[];
   language: Language;
 };
 
 export default function TestimonialsSection({
-  talkDoctorsImages,
   reviews,
   language,
 }: TestimonialsSectionProps) {
@@ -36,27 +33,10 @@ export default function TestimonialsSection({
               {t(language, "section.patient_testimonials")}
             </h2>
           </div>
-          <div className="rounded-2xl bg-white/10 px-4 py-3">
-            <div className="flex items-center min-h-[36px]">
-              {talkDoctorsImages.map((img, index) => (
-                <img
-                  key={`${img}-${index}`}
-                  className="h-9 w-9 rounded-full border border-white object-cover"
-                  {...optimizedImage(img, "36px")}
-                  loading="lazy"
-                  decoding="async"
-                  alt={
-                    language === "ar"
-                      ? "أطباء V Dental Clinics"
-                      : "V Dental Clinics dentists"
-                  }
-                  width="36"
-                  height="36"
-                  style={{
-                    marginLeft: index > 0 ? "-8px" : "0",
-                    zIndex: talkDoctorsImages.length - index,
-                  }}
-                />
+          <div className="rounded-2xl bg-white/10 px-5 py-3 text-center">
+            <div aria-hidden="true" className="flex justify-center gap-1 text-[#F8D38E]">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Star key={`google-star-${index}`} className="h-5 w-5 fill-current" />
               ))}
             </div>
             <div className="mt-2 text-sm">

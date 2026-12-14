@@ -1,17 +1,24 @@
 import { BRANCHES, type BranchId } from "@/lib/branches";
 import { apiImageUrl, type Language } from "@/lib/unified-data";
 
-/** Where a photo was taken; each area present becomes a filter button. Same list as the CMS. */
-export type GalleryArea = "reception" | "rooms" | "entrance" | "team" | "equipment";
+/** A filter button. Photos point to it by id, so renaming a category keeps its photos. */
+export type GalleryCategory = { id: string; label: string };
+
+/** Categories used by the built-in photos, and the CMS defaults until an admin saves their own. */
+const DEFAULT_CATEGORY_IDS = ["reception", "rooms", "entrance", "team", "equipment"] as const;
+type DefaultCategoryId = (typeof DEFAULT_CATEGORY_IDS)[number];
 
 /** The `section_gallery` block of the unified CMS data. */
 export type CmsGallery = {
   is_active?: boolean;
   content?: Array<{ language_id?: number; title?: string | null; subtitle?: string | null }>;
+  /** Filter buttons in display order. */
+  categories?: Array<{ id?: string | null; name_en?: string | null; name_ar?: string | null }> | null;
   photos?: Array<{
     image?: string | null;
     caption_en?: string | null;
     caption_ar?: string | null;
+    /** The category id. */
     area?: string | null;
     branch?: string | null;
   }>;
@@ -20,7 +27,8 @@ export type CmsGallery = {
 export type GalleryPhoto = {
   src: string;
   caption: string;
-  area: GalleryArea | null;
+  category: string | null;
+  categoryLabel: string | null;
   /** Short branch name ("Nasr City") when the photo is from one branch only. */
   branch: string | null;
 };
@@ -30,9 +38,9 @@ export type GalleryData = {
   title: string;
   subtitle: string;
   photos: GalleryPhoto[];
+  /** Filter buttons: the categories that have photos, in the admin's order. */
+  categories: GalleryCategory[];
 };
-
-const AREAS: GalleryArea[] = ["reception", "rooms", "entrance", "team", "equipment"];
 
 export const GALLERY_UI: Record<
   Language,
@@ -42,7 +50,7 @@ export const GALLERY_UI: Record<
     subtitle: string;
     all: string;
     filterLabel: string;
-    areas: Record<GalleryArea, string>;
+    categories: Record<DefaultCategoryId, string>;
     open: string;
     more: string;
     close: string;
@@ -58,7 +66,7 @@ export const GALLERY_UI: Record<
     subtitle: "Our reception, waiting areas and treatment rooms in New Cairo and Nasr City.",
     all: "All",
     filterLabel: "Filter photos",
-    areas: {
+    categories: {
       reception: "Reception & waiting",
       rooms: "Treatment rooms",
       entrance: "Entrance",
@@ -79,7 +87,7 @@ export const GALLERY_UI: Record<
     subtitle: "الاستقبال ومناطق الانتظار وغرف العلاج في فرعي التجمع الخامس ومدينة نصر.",
     all: "الكل",
     filterLabel: "تصفية الصور",
-    areas: {
+    categories: {
       reception: "الاستقبال والانتظار",
       rooms: "غرف العلاج",
       entrance: "المدخل",
@@ -101,7 +109,7 @@ const DEFAULT_PHOTOS: Array<{
   file: string;
   en: string;
   ar: string;
-  area: GalleryArea;
+  area: DefaultCategoryId;
   branch?: BranchId;
 }> = [
   { file: "v-dental-clinic-entrance", en: "Clinic entrance", ar: "مدخل العيادة", area: "entrance" },
@@ -146,8 +154,19 @@ function branchName(id: string | null | undefined, language: Language) {
   return branch ? branch.copy[language].short : null;
 }
 
-function asArea(value: string | null | undefined): GalleryArea | null {
-  return AREAS.includes(value as GalleryArea) ? (value as GalleryArea) : null;
+function defaultCategories(language: Language): GalleryCategory[] {
+  return DEFAULT_CATEGORY_IDS.map((id) => ({ id, label: GALLERY_UI[language].categories[id] }));
+}
+
+/** The admin's categories with names in this language (or the other one); null if none saved. */
+function cmsCategories(cms: CmsGallery | undefined, language: Language): GalleryCategory[] | null {
+  if (!Array.isArray(cms?.categories)) return null;
+  const other = language === "en" ? "ar" : "en";
+  return cms.categories.flatMap((category) => {
+    const id = clean(category?.id);
+    const label = clean(category?.[`name_${language}`]) ?? clean(category?.[`name_${other}`]);
+    return id && label ? [{ id, label }] : [];
+  });
 }
 
 /**
@@ -161,38 +180,40 @@ export function resolveGallery(cms: CmsGallery | undefined, language: Language):
   const text = cms?.content?.find((item) => item.language_id === LANGUAGE_IDS[language]);
   const other = language === "en" ? "ar" : "en";
 
+  const cmsList = cmsCategories(cms, language) ?? defaultCategories(language);
+  const cmsLabels = new Map(cmsList.map((category) => [category.id, category.label]));
+
   const cmsPhotos: GalleryPhoto[] = (cms?.photos ?? []).flatMap((photo) => {
     const src = apiImageUrl(clean(photo.image));
     if (!src) return [];
-    const area = asArea(photo.area);
-    // Without a caption in this language, the area name ("Treatment rooms") reads better than
-    // text in the other language.
+    const id = clean(photo.area);
+    const category = id && cmsLabels.has(id) ? id : null;
+    const categoryLabel = category ? cmsLabels.get(category) ?? null : null;
+    // Without a caption in this language, the category name ("Treatment rooms") reads better
+    // than text in the other language.
     const caption =
-      clean(photo[`caption_${language}`]) ??
-      (area ? ui.areas[area] : null) ??
-      clean(photo[`caption_${other}`]) ??
-      ui.eyebrow;
-    return [{ src, caption, area, branch: branchName(photo.branch, language) }];
+      clean(photo[`caption_${language}`]) ?? categoryLabel ?? clean(photo[`caption_${other}`]) ?? ui.eyebrow;
+    return [{ src, caption, category, categoryLabel, branch: branchName(photo.branch, language) }];
   });
 
-  const photos = cmsPhotos.length
-    ? cmsPhotos
-    : DEFAULT_PHOTOS.map((photo) => ({
-        src: `/images/gallery/${photo.file}.webp`,
-        caption: photo[language],
-        area: photo.area,
-        branch: branchName(photo.branch, language),
-      }));
+  const [photos, list] = cmsPhotos.length
+    ? [cmsPhotos, cmsList]
+    : [
+        DEFAULT_PHOTOS.map((photo) => ({
+          src: `/images/gallery/${photo.file}.webp`,
+          caption: photo[language],
+          category: photo.area,
+          categoryLabel: ui.categories[photo.area],
+          branch: branchName(photo.branch, language),
+        })),
+        defaultCategories(language),
+      ];
 
   return {
     eyebrow: ui.eyebrow,
     title: clean(text?.title) ?? ui.title,
     subtitle: clean(text?.subtitle) ?? ui.subtitle,
     photos,
+    categories: list.filter((category) => photos.some((photo) => photo.category === category.id)),
   };
-}
-
-/** Areas that have photos, in a fixed order, for the filter buttons. */
-export function galleryAreas(photos: GalleryPhoto[]): GalleryArea[] {
-  return AREAS.filter((area) => photos.some((photo) => photo.area === area));
 }

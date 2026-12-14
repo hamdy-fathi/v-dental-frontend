@@ -1,4 +1,4 @@
-import { galleryAreas, GALLERY_UI, type GalleryData } from "@/lib/gallery";
+import { GALLERY_UI, type GalleryData } from "@/lib/gallery";
 import { optimizedImage } from "@/lib/images";
 import type { Language } from "@/lib/unified-data";
 import GalleryGrid, { type GridPhoto } from "./GalleryGrid";
@@ -15,7 +15,8 @@ export default function GallerySection({ gallery, language }: GallerySectionProp
 
   const photos: GridPhoto[] = gallery.photos.map((photo) => ({
     caption: photo.caption,
-    area: photo.area,
+    category: photo.category,
+    categoryLabel: photo.categoryLabel,
     branch: photo.branch,
     // Tiles are at most half the container wide on desktop and ~80% of the screen on phones.
     tile: optimizedImage(photo.src, "(min-width: 1280px) 600px, (min-width: 768px) 50vw, 80vw"),
@@ -42,7 +43,7 @@ export default function GallerySection({ gallery, language }: GallerySectionProp
               </div>
             }
             photos={photos}
-            areas={galleryAreas(gallery.photos).map((area) => ({ id: area, label: ui.areas[area] }))}
+            categories={gallery.categories}
             ui={{
               all: ui.all,
               filterLabel: ui.filterLabel,
@@ -53,7 +54,6 @@ export default function GallerySection({ gallery, language }: GallerySectionProp
               next: ui.next,
               photoOf: ui.photoOf,
               swipeHint: ui.swipeHint,
-              areas: ui.areas,
             }}
             rtl={language === "ar"}
           />

@@ -3,12 +3,13 @@
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { GalleryArea } from "@/lib/gallery";
+import type { GalleryCategory } from "@/lib/gallery";
 import type { OptimizedImage } from "@/lib/images";
 
 export type GridPhoto = {
   caption: string;
-  area: GalleryArea | null;
+  category: string | null;
+  categoryLabel: string | null;
   branch: string | null;
   /** Resized copy for the grid / phone row. */
   tile: OptimizedImage;
@@ -26,13 +27,12 @@ type GalleryUi = {
   next: string;
   photoOf: string;
   swipeHint: string;
-  areas: Record<GalleryArea, string>;
 };
 
 type GalleryGridProps = {
   heading: ReactNode;
   photos: GridPhoto[];
-  areas: Array<{ id: GalleryArea; label: string }>;
+  categories: GalleryCategory[];
   ui: GalleryUi;
   rtl: boolean;
 };
@@ -56,18 +56,20 @@ function label(photo: GridPhoto) {
   return photo.branch ? `${photo.caption} · ${photo.branch}` : photo.caption;
 }
 
-export default function GalleryGrid({ heading, photos, areas, ui, rtl }: GalleryGridProps) {
-  const [filter, setFilter] = useState<GalleryArea | "all">("all");
+export default function GalleryGrid({ heading, photos, categories, ui, rtl }: GalleryGridProps) {
+  // null shows every photo ("All").
+  const [filter, setFilter] = useState<string | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  const list = filter === "all" ? photos : photos.filter((photo) => photo.area === filter);
+  const list = filter === null ? photos : photos.filter((photo) => photo.category === filter);
   const shown = list.slice(0, MOSAIC_MAX);
   const extra = list.length - shown.length;
   const layout = MOSAIC[shown.length] ?? [];
-  const chips = areas.length > 1 ? [{ id: "all" as const, label: ui.all }, ...areas] : [];
+  const chips: Array<{ id: string | null; label: string }> =
+    categories.length > 1 ? [{ id: null, label: ui.all }, ...categories] : [];
 
-  const pick = (id: GalleryArea | "all") => {
+  const pick = (id: string | null) => {
     setFilter(id);
     rowRef.current?.scrollTo({ left: 0 });
   };
@@ -86,7 +88,7 @@ export default function GalleryGrid({ heading, photos, areas, ui, rtl }: Gallery
               const on = chip.id === filter;
               return (
                 <button
-                  key={chip.id}
+                  key={chip.id ?? "all"}
                   type="button"
                   aria-pressed={on}
                   onClick={() => pick(chip.id)}
@@ -258,8 +260,7 @@ function Lightbox({ photos, index, onSelect, onClose, ui, rtl }: LightboxProps) 
     return () => document.removeEventListener("keydown", onKey);
   }, [go, onClose, rtl]);
 
-  const area = photo.area ? ui.areas[photo.area] : null;
-  const details = [area, photo.branch].filter(Boolean).join(" · ");
+  const details = [photo.categoryLabel, photo.branch].filter(Boolean).join(" · ");
   const counter = ui.photoOf.replace("{n}", String(index + 1)).replace("{total}", String(total));
   const PreviousIcon = rtl ? ChevronRight : ChevronLeft;
   const NextIcon = rtl ? ChevronLeft : ChevronRight;
