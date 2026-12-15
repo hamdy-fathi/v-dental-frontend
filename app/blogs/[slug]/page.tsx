@@ -22,6 +22,8 @@ import {
   faqSchema,
 } from "@/lib/schema";
 import { buildPageMetadata, stripHtml, truncateText } from "@/lib/seo";
+import { serviceHref, serviceText } from "@/lib/services";
+import { fetchServices } from "@/lib/services/data";
 import { t } from "@/lib/translations";
 import {
   apiImageUrl,
@@ -189,10 +191,22 @@ export default async function BlogDetailPage({
   const resolvedSearchParams = await searchParams;
   const language = normalizeLanguage(resolvedSearchParams?.lang);
   const languageId = languageIdFor(language);
-  const blogData = await fetchBlogDetail(slug);
+  const [blogData, services] = await Promise.all([
+    fetchBlogDetail(slug),
+    fetchServices(),
+  ]);
   const blog = blogData?.blog;
   if (!blog) notFound();
   const relatedBlogs = blogData?.relatedBlogs ?? [];
+  // The treatment whose admin "guide articles" include this post goes first in the services list.
+  const postService =
+    services.find((service) =>
+      service.blog_slugs.some((linked) => publicBlogSlug(linked) === slug),
+    ) ?? null;
+  const serviceLinks = postService
+    ? [postService, ...services.filter((service) => service !== postService)]
+    : services;
+  const arrow = language === "ar" ? "←" : "→";
 
   let generalSettings: {
     store_phone?: string;
@@ -399,6 +413,66 @@ export default async function BlogDetailPage({
                     </span>
                   </TrackedWhatsAppLink>
                 </div>
+
+                {serviceLinks.length > 0 && (
+                  <nav
+                    aria-labelledby="blog-services-title"
+                    className="rounded-3xl border border-[#E5E7E0] bg-white px-[18px] py-[22px]"
+                  >
+                    <h2
+                      id="blog-services-title"
+                      className="px-1 text-[17px] font-semibold leading-snug text-[#2F3C2B]"
+                      data-translate="blogs.services.title"
+                    >
+                      {t(language, "blogs.services.title")}
+                    </h2>
+                    {/* Two columns until the sidebar sits beside the article, so phones scroll less. */}
+                    <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-x-3 gap-y-0.5 p-0 lg:grid-cols-1">
+                      {serviceLinks.map((service) => {
+                        const current = service === postService;
+                        return (
+                          <li
+                            key={service.slug}
+                            className={`list-none ${current ? "col-span-2 lg:col-span-1" : ""}`}
+                          >
+                            <TransitionLink
+                              href={serviceHref(service.slug, language)}
+                              className={`flex min-h-11 items-center justify-between gap-2 px-2.5 text-sm lg:gap-3 lg:px-3.5 text-[#2F3C2B] transition-colors hover:text-[#5f724f] ${
+                                current
+                                  ? "rounded-2xl bg-[#F6F4E5] py-2 font-semibold"
+                                  : "border-solid border-[#EEEDE6] font-medium [border-width:0_0_1px]"
+                              }`}
+                            >
+                              <span className="flex min-w-0 flex-col gap-0.5">
+                                {serviceText(service, language).short}
+                                {current && (
+                                  <span
+                                    className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A5F24] rtl:tracking-normal"
+                                    data-translate="blogs.services.current"
+                                  >
+                                    {t(language, "blogs.services.current")}
+                                  </span>
+                                )}
+                              </span>
+                              <span aria-hidden="true" className="text-[#5f724f]">
+                                {arrow}
+                              </span>
+                            </TransitionLink>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <TransitionLink
+                      href={withLanguage("/services", language)}
+                      className="mt-3 inline-flex min-h-11 items-center gap-2 px-1 text-sm font-semibold text-[#5f724f] hover:text-[#2F3C2B]"
+                    >
+                      <span data-translate="blogs.services.all">
+                        {t(language, "blogs.services.all")}
+                      </span>
+                      <span aria-hidden="true">{arrow}</span>
+                    </TransitionLink>
+                  </nav>
+                )}
 
                 {relatedBlogs.length > 0 && (
                   <div className="rounded-3xl border border-[#E5E7E0] bg-white p-6">
